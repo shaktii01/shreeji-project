@@ -1,0 +1,7 @@
+app/data/admin.json
+app/data/content.json
+app/uploads/image-*
+php-converted/
+.DS_Store
+Thumbs.db
+*.log

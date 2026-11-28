@@ -1,26 +1,40 @@
 Options -Indexes
 DirectoryIndex index.php
 ErrorDocument 404 /404.php
+
 <IfModule mod_rewrite.c>
  RewriteEngine On
+
+ # Force HTTPS on Hostinger / reverse-proxy setups
  RewriteCond %{HTTPS} !=on
+ RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+ # Block direct access to private directories if placed inside web root
  RewriteRule ^(app|storage|database|\.git)/ - [F,L]
- RewriteRule ^assets/uploads/(image-[a-f0-9]+\.(?:jpg|png|webp))$ ../app/uploads/$1 [L,NC]
+
+ # Stream uploaded images securely from sibling ../app/uploads/ via PHP proxy
+ RewriteRule ^assets/uploads/(image-[a-f0-9]+\.(?:jpg|png|webp))$ /assets/uploads.php?file=$1 [L,NC,QSA]
  RewriteRule ^assets/(css|js|images)/ - [L]
+ RewriteRule ^assets/uploads\.php$ - [L]
  RewriteRule ^assets/ - [F,L]
+
+ # Clean SEO URLs
+ RewriteRule ^product/([a-z0-9-]+)/?$ product.php?slug=$1 [L,QSA,NC]
  RewriteRule ^service-area/([a-z0-9-]+)/?$ service-area.php?area=$1 [L,QSA,NC]
 </IfModule>
+
 <IfModule mod_expires.c>
  ExpiresActive On
  ExpiresByType text/css "access plus 1 month"
  ExpiresByType application/javascript "access plus 1 month"
  ExpiresByType image/jpeg "access plus 1 year"
  ExpiresByType image/png "access plus 1 year"
+ ExpiresByType image/webp "access plus 1 year"
 </IfModule>
+
 <IfModule mod_headers.c>
  Header set X-Content-Type-Options "nosniff"
  Header set X-Frame-Options "SAMEORIGIN"
  Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
-
