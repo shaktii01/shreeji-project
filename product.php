@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__).'/app/config/config.php';
-require_once dirname(__DIR__).'/app/helpers/functions.php';
-require_once dirname(__DIR__).'/app/data/content.php';
+require_once __DIR__.'/app/config/config.php';
+require_once __DIR__.'/app/helpers/functions.php';
+require_once __DIR__.'/app/data/content.php';
 
 $slug = trim((string)($_GET['slug'] ?? ''));
 if ($slug === '' && !empty($products)) {
@@ -32,8 +32,8 @@ if ($found !== null) {
   $pageUrl = rtrim(SITE_URL, '/') . '/products';
 }
 
-require dirname(__DIR__).'/app/includes/head.php';
-require dirname(__DIR__).'/app/includes/header.php';
+require __DIR__.'/app/includes/head.php';
+require __DIR__.'/app/includes/header.php';
 ?>
 <main class="page-main page-product">
 <?php if ($product === null): ?>
@@ -181,7 +181,7 @@ require dirname(__DIR__).'/app/includes/header.php';
         </div>
         <div class="product-grid">
           <?php foreach ($relatedProducts as $productIndex => $p): ?>
-            <?php require dirname(__DIR__).'/app/includes/product-card.php'; ?>
+            <?php require __DIR__.'/app/includes/product-card.php'; ?>
           <?php endforeach ?>
         </div>
       </div>

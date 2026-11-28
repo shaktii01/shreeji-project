@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.php
+Disallow: /app/
+Disallow: /storage/
+Disallow: /assets/uploads/
+Sitemap: https://shreeji.codnzy.online/sitemap.xml

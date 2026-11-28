@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__).'/app/config/config.php';
-require_once dirname(__DIR__).'/app/helpers/functions.php';
-require_once dirname(__DIR__).'/app/data/content.php';
+require_once __DIR__.'/app/config/config.php';
+require_once __DIR__.'/app/helpers/functions.php';
+require_once __DIR__.'/app/data/content.php';
 
 $slug = trim((string)($_GET['area'] ?? ''));
 $areaName = $slug !== '' ? find_area_by_slug($areas, $slug) : null;
@@ -78,8 +78,8 @@ if ($areaName !== null) {
   $pageUrl = $canonicalBase . '/service-area';
 }
 
-require dirname(__DIR__).'/app/includes/head.php';
-require dirname(__DIR__).'/app/includes/header.php';
+require __DIR__.'/app/includes/head.php';
+require __DIR__.'/app/includes/header.php';
 ?>
 <main class="page-main page-area">
 <?php if ($isNotFound || $isIndexMode): ?>
@@ -255,7 +255,7 @@ require dirname(__DIR__).'/app/includes/header.php';
       </div>
       <div class="product-grid">
         <?php foreach ($areaProducts as $productIndex => $p): ?>
-          <?php require dirname(__DIR__).'/app/includes/product-card.php'; ?>
+          <?php require __DIR__.'/app/includes/product-card.php'; ?>
         <?php endforeach ?>
       </div>
       <div class="catalog-more">

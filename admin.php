@@ -2,7 +2,7 @@
 declare(strict_types=1);
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
-require_once dirname(__DIR__).'/app/config/config.php'; require_once dirname(__DIR__).'/app/helpers/functions.php'; require_once dirname(__DIR__).'/app/data/content.php';
+require_once __DIR__.'/app/config/config.php'; require_once __DIR__.'/app/helpers/functions.php'; require_once __DIR__.'/app/data/content.php';
 ini_set('session.use_strict_mode','1');
 session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off','samesite'=>'Strict','path'=>'/']);
 session_start();
@@ -43,7 +43,7 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
    $content[$section]=$clean;
   }
   $content['areas']=split_list((string)$_POST['areas']);
-  $uploadedImageNames=[]; if(!empty($_FILES['images']['name'][0]) && $error==='') { $uploadDir=dirname(__DIR__).'/app/uploads'; if(!is_dir($uploadDir) && !mkdir($uploadDir,0755,true) && !is_dir($uploadDir)) $error='Could not create the upload folder.'; foreach($_FILES['images']['name'] as $i=>$name) { if(($_FILES['images']['error'][$i]??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK) continue; $tmp=$_FILES['images']['tmp_name'][$i]; $mime=(new finfo(FILEINFO_MIME_TYPE))->file($tmp); $ext=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'][$mime]??null; if(!$ext || ($_FILES['images']['size'][$i]??0)>6000000) continue; $safe='image-'.bin2hex(random_bytes(7)).'.'.$ext; if(move_uploaded_file($tmp,$uploadDir.'/'.$safe)) { $uploadedImageNames[]='uploads/'.$safe; } } }
+  $uploadedImageNames=[]; if(!empty($_FILES['images']['name'][0]) && $error==='') { $uploadDir=__DIR__.'/app/uploads'; if(!is_dir($uploadDir) && !mkdir($uploadDir,0755,true) && !is_dir($uploadDir)) $error='Could not create the upload folder.'; foreach($_FILES['images']['name'] as $i=>$name) { if(($_FILES['images']['error'][$i]??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK) continue; $tmp=$_FILES['images']['tmp_name'][$i]; $mime=(new finfo(FILEINFO_MIME_TYPE))->file($tmp); $ext=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'][$mime]??null; if(!$ext || ($_FILES['images']['size'][$i]??0)>6000000) continue; $safe='image-'.bin2hex(random_bytes(7)).'.'.$ext; if(move_uploaded_file($tmp,$uploadDir.'/'.$safe)) { $uploadedImageNames[]='uploads/'.$safe; } } }
   if(!empty($uploadedImageNames)) $content['settings']['hero_images']=array_values(array_unique(array_merge($content['settings']['hero_images'],$uploadedImageNames)));
   if($error==='' && save_content($content)) { $_SESSION['saved']=true; if(!empty($uploadedImageNames)) $_SESSION['uploaded_images']=$uploadedImageNames; admin_redirect(); } elseif($error==='') $error='Could not save content. Check that the app/data folder is writable.';
   }

@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__).'/app/config/config.php';
-require_once dirname(__DIR__).'/app/helpers/functions.php';
-require_once dirname(__DIR__).'/app/data/content.php';
+require_once __DIR__.'/app/config/config.php';
+require_once __DIR__.'/app/helpers/functions.php';
+require_once __DIR__.'/app/data/content.php';
 $pageKey='services'; $heroPhoneDisplay=preg_replace('/^(\\+91)(\\d{5})(\\d{5})$/','$1 $2 $3',site_phone()) ?: site_phone(); $pageDetails=$content['page_details']['services']; $pageTitles=['home'=>'Water Purifier Solutions in Jhansi','services'=>'RO Services & AMC Plans in Jhansi','products'=>'Water Purifiers & RO Products in Jhansi','portfolio'=>'Our Installations & Service Portfolio','testimonials'=>'Customer Reviews & FAQs','contact'=>'Book RO Service in Jhansi'];
-require dirname(__DIR__).'/app/includes/head.php'; require dirname(__DIR__).'/app/includes/header.php';
+require __DIR__.'/app/includes/head.php'; require __DIR__.'/app/includes/header.php';
 function heading(string $eyebrow,string $title,string $accent,string $desc): void { ?><div class="section-heading"><span class="eyebrow"><?= e($eyebrow) ?></span><h2><?= e($title) ?> <em><?= e($accent) ?></em></h2><span class="heading-mark"></span><p><?= e($desc) ?></p></div><?php }
 ?>
 <main class="page-main page-services">

@@ -5,7 +5,7 @@ if (!preg_match('/^image-[a-f0-9]+\.(?:jpg|png|webp)$/i', $file)) {
  http_response_code(404);
  exit;
 }
-$path = dirname(__DIR__, 2) . '/app/uploads/' . $file;
+$path = dirname(__DIR__) . '/app/uploads/' . $file;
 if (!is_file($path)) {
  http_response_code(404);
  exit;

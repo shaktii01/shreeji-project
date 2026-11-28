@@ -10,10 +10,10 @@ ErrorDocument 404 /404.php
  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
- # Block direct access to private directories if placed inside web root
- RewriteRule ^(app|storage|database|\.git)/ - [F,L]
+ # Block direct public access to internal application & repository directories
+ RewriteRule ^(?:app|storage|database|vendor|\.git|php-converted)(?:/|$) - [F,L,NC]
 
- # Stream uploaded images securely from sibling ../app/uploads/ via PHP proxy
+ # Stream uploaded images securely from app/uploads/ via PHP proxy
  RewriteRule ^assets/uploads/(image-[a-f0-9]+\.(?:jpg|png|webp))$ /assets/uploads.php?file=$1 [L,NC,QSA]
  RewriteRule ^assets/(css|js|images)/ - [L]
  RewriteRule ^assets/uploads\.php$ - [L]
@@ -23,6 +23,16 @@ ErrorDocument 404 /404.php
  RewriteRule ^product/([a-z0-9-]+)/?$ product.php?slug=$1 [L,QSA,NC]
  RewriteRule ^service-area/([a-z0-9-]+)/?$ service-area.php?area=$1 [L,QSA,NC]
 </IfModule>
+
+<FilesMatch "^(\.env.*|\.git.*|\.htaccess|README\.md|composer\.(json|lock))$">
+ <IfModule mod_authz_core.c>
+  Require all denied
+ </IfModule>
+ <IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+ </IfModule>
+</FilesMatch>
 
 <IfModule mod_expires.c>
  ExpiresActive On

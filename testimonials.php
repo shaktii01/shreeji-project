@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__).'/app/config/config.php';
-require_once dirname(__DIR__).'/app/helpers/functions.php';
-require_once dirname(__DIR__).'/app/data/content.php';
+require_once __DIR__.'/app/config/config.php';
+require_once __DIR__.'/app/helpers/functions.php';
+require_once __DIR__.'/app/data/content.php';
 $pageKey='testimonials'; $heroPhoneDisplay=preg_replace('/^(\\+91)(\\d{5})(\\d{5})$/','$1 $2 $3',site_phone()) ?: site_phone(); $pageDetails=$content['page_details']['testimonials']; $pageTitles=['home'=>'Water Purifier Solutions in Jhansi','services'=>'RO Services & AMC Plans in Jhansi','products'=>'Water Purifiers & RO Products in Jhansi','portfolio'=>'Our Installations & Service Portfolio','testimonials'=>'Customer Reviews & FAQs','contact'=>'Book RO Service in Jhansi'];
-require dirname(__DIR__).'/app/includes/head.php'; require dirname(__DIR__).'/app/includes/header.php';
+require __DIR__.'/app/includes/head.php'; require __DIR__.'/app/includes/header.php';
 function heading(string $eyebrow,string $title,string $accent,string $desc): void { ?><div class="section-heading"><span class="eyebrow"><?= e($eyebrow) ?></span><h2><?= e($title) ?> <em><?= e($accent) ?></em></h2><span class="heading-mark"></span><p><?= e($desc) ?></p></div><?php }
 ?>
 <main class="page-main page-testimonials">
 <section class="page-hero"><div class="container"><nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Testimonials</span></nav><span class="eyebrow"><?= e($settings['page_testimonials_eyebrow']) ?></span><h1><?= e($settings['page_testimonials_title']) ?> <em><?= e($settings['page_testimonials_accent']) ?></em></h1><p><?= e($settings['page_testimonials_intro']) ?></p><a class="button button-gold" href="/contact#booking-form">Talk to our team <span aria-hidden="true">&rarr;</span></a><div class="page-hero-note"><span aria-hidden="true">&#10022;</span> Local Jhansi support <i></i><span aria-hidden="true">&#10003;</span> Genuine parts <i></i> Since <?= e($settings['experience']) ?></div></div></section>
-<?php require dirname(__DIR__).'/app/includes/reviews-section.php'; ?>
+<?php require __DIR__.'/app/includes/reviews-section.php'; ?>
 <section class="faq-section section" id="faq"><div class="container faq-layout"><div class="faq-intro"><span class="eyebrow"><?= e($settings['faq_eyebrow']) ?></span><h2><?= e($settings['faq_title']) ?></h2><p><?= e($settings['faq_intro']) ?></p><a class="button button-dark" href="<?= e(wa()) ?>" target="_blank" rel="noopener noreferrer">Ask us on WhatsApp ↗</a></div><div class="faq-list"><?php foreach($faqs as $i=>$f): ?><article class="faq-item <?= $i===0?'faq-open':'' ?>"><button type="button" aria-expanded="<?= $i===0?'true':'false' ?>"><span><?= e($f['question']) ?></span><span>⌄</span></button><p <?= $i===0?'':'hidden' ?>><?= e($f['answer']) ?></p></article><?php endforeach ?></div></div></section>
 
 
