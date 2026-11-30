@@ -1,16 +1,18 @@
 <?php
 declare(strict_types=1);
+require_once dirname(__DIR__).'/helpers/database.php';
+require_once dirname(__DIR__).'/helpers/cms.php';
 
 function default_content(): array {
- return [
+ return cms_defaults() + [
   'settings'=>[
-   'site_name'=>'Shree Ji Enterprises','phone'=>'+917376098599','whatsapp'=>'917376098599','email'=>'','address'=>'Kamal Singh Colony, Khati Baba, Jhansi, Uttar Pradesh 284003','hours'=>'Every day, 9:00 AM – 8:00 PM','experience'=>'Since 2009','rating'=>'4.9 / 5','service_charge'=>'From ₹250','metric_label'=>'Products Available','meta_description'=>'RO repair, installation, AMC and water purifier sales in Jhansi. Trusted local service by Shree Ji Enterprises.','footer_note'=>'Serving Jhansi and Bundelkhand with care.','hero_badge'=>'Pure water · Healthy life · Jhansi','hero_kicker'=>'Jhansi Most Trusted Water Purifier Destination','hero_title'=>'Your trusted water purifier','hero_accent'=>'store in Jhansi.','hero_description'=>'Explore trusted water purifiers, genuine spare parts and dependable doorstep service for your home or business.','hero_cta'=>'Book a free demo','hero_phone_label'=>'SERVICE HELPLINE','hero_trust'=>['Genuine parts','RO & water solutions','Expert Service'],
+   'booking_message'=>"Hello, I would like to book {service}.\nName: {name}\nPhone: {phone}\nDetails: {message}",'booking_fallback'=>'Please contact me to confirm a convenient time.','city'=>'Jhansi','region'=>'Uttar Pradesh','postal_code'=>'284003','country'=>'IN','structured_hours'=>'Mo-Su 09:00-20:00','site_name'=>'Shree Ji Enterprises','phone'=>'+917376098599','whatsapp'=>'917376098599','email'=>'','address'=>'Kamal Singh Colony, Khati Baba, Jhansi, Uttar Pradesh 284003','hours'=>'Every day, 9:00 AM – 8:00 PM','experience'=>'Since 2009','rating'=>'4.9 / 5','service_charge'=>'From ₹250','metric_label'=>'Products Available','meta_description'=>'RO repair, installation, AMC and water purifier sales in Jhansi. Trusted local service by Shree Ji Enterprises.','footer_note'=>'Serving Jhansi and Bundelkhand with care.','hero_badge'=>'Pure water · Healthy life · Jhansi','hero_kicker'=>'Jhansi Most Trusted Water Purifier Destination','hero_title'=>'Your trusted water purifier','hero_accent'=>'store in Jhansi.','hero_description'=>'Explore trusted water purifiers, genuine spare parts and dependable doorstep service for your home or business.','hero_cta'=>'Book a free demo','hero_phone_label'=>'SERVICE HELPLINE','hero_trust'=>['Genuine parts','RO & water solutions','Expert Service'],
    'page_services_eyebrow'=>'Services','page_services_title'=>'Water purifier care,','page_services_accent'=>'all in one place.','page_services_intro'=>'Installation, repair, maintenance and reliable support for homes and businesses across Jhansi.',
    'page_products_eyebrow'=>'Products & spares','page_products_title'=>'Find a better fit for','page_products_accent'=>'your water.','page_products_intro'=>'Explore dependable purifiers, genuine spares and water solutions. Ask us for a recommendation that suits your home.',
    'page_portfolio_eyebrow'=>'Our portfolio','page_portfolio_title'=>'The work behind','page_portfolio_accent'=>'every clear glass.','page_portfolio_intro'=>'Every installation and service visit deserves careful work. Explore a few moments from our team around Jhansi.',
    'page_testimonials_eyebrow'=>'Customer stories','page_testimonials_title'=>'Good words from','page_testimonials_accent'=>'our neighbours.','page_testimonials_intro'=>'Helpful advice, genuine parts and dependable doorstep service. Here is what customers in Jhansi have shared.',
    'brand_feature_eyebrow'=>'Brands we deal in','brand_feature_title'=>'RO Service & Sales for Major Brands','brand_feature_accent'=>'in Jhansi','brand_feature_intro'=>'Explore leading water purifier brands available through Shree Ji Enterprises, with installation, repair and maintenance support.','brand_feature_more'=>'And other major brands','brand_feature_disclaimer'=>'Shree Ji Enterprises is an independent service provider and is not an authorised service centre or dealer for the brands listed above, unless specifically authorised. All brand names and logos belong to their respective owners.',
-   'why_eyebrow'=>'Why choose us','why_accent'=>'Trusted water care in Jhansi','why_intro'=>'Years of experience, a wide product range and dependable after-sales support for homes and businesses.','why_badge'=>'विश्वसनीय जल शुद्धिकरण और सेवा का भरोसेमंद नाम','why_metric_1_label'=>'Serving Jhansi since','why_metric_2_label'=>'Customer rating','why_metric_3_label'=>'Products available','why_benefit_1_title'=>'Local support, close to home','why_benefit_1_text'=>'Speak with our team by phone or WhatsApp during our listed business hours.','why_benefit_2_title'=>'Clear recommendations','why_benefit_2_text'=>'We explain the work and share the quote before you decide.',
+   'why_eyebrow'=>'Why choose','why_accent'=>'Enterprises','why_intro'=>'Years of experience, a wide product range and reliable after-sales support — we provide complete water purification solutions for homes and businesses in Jhansi.','why_badge'=>'झाँसी में जल शुद्धिकरण का भरोसेमंद नाम','why_metric_1_label'=>'Years of Experience','why_metric_2_label'=>'Happy Customers','why_metric_3_label'=>'Services Done','why_benefit_1_title'=>'24/7 Customer Support','why_benefit_1_text'=>'कभी भी, तुरंत सहायता','why_benefit_2_title'=>'Lowest Rate Guarantee in Jhansi','why_benefit_2_text'=>'उच्च गुणवत्ता सेवा, किफायती दरों पर',
    'services_eyebrow'=>'Thoughtful care, from start to finish','services_title'=>'Your water purifier,','services_accent'=>'in good hands.','service_intro'=>'From installation and repairs to water testing and commercial RO plants, our local team is ready to help.',
    'catalog_eyebrow'=>'A better fit for your water','catalog_title'=>'Find your next','catalog_accent'=>'purifier.','catalog_intro'=>'Find a purifier for your water quality, family and budget. Ask our team for a personal recommendation.','catalog_empty'=>'No purifiers match this search.',
    'areas_eyebrow'=>'Local, dependable help','areas_title'=>'Serving homes across','areas_accent'=>'Jhansi.','areas_intro'=>'Our technicians cover neighbourhoods across the city and nearby communities. Ask us about a convenient visit.',
@@ -26,7 +28,7 @@ function default_content(): array {
    'products'=>['eyebrow'=>'A confident choice starts with good advice','title'=>'Choose for your water,','accent'=>'not just the label.','intro'=>'Our team can help compare purifier types, capacity and upkeep before you decide.','cards'=>[['title'=>'Water source','text'=>'Borewell, tanker and municipal water can call for different treatment needs.'],['title'=>'Water quality','text'=>'A water check helps guide the right purification approach for your home or business.'],['title'=>'Daily use','text'=>'Consider household size, storage needs and how much water you use each day.'],['title'=>'Ongoing care','text'=>'Ask about filter availability, service support and routine maintenance before buying.']],'cta_title'=>'Want a recommendation before you buy?','cta_text'=>'We can help compare the products and water solutions in our catalog.','cta_label'=>'Ask our team'],
    'portfolio'=>['eyebrow'=>'Care in every detail','title'=>'How we approach','accent'=>'the work.','intro'=>'From first inspection to final checks, our focus is on a tidy installation and clear communication.','cards'=>[['title'=>'Understand the setup','text'=>'We review the purifier, available space, inlet and drainage before recommending the installation.'],['title'=>'Fit with care','text'=>'Connections and placement are checked so the system suits the kitchen or business space.'],['title'=>'Check and explain','text'=>'We run through the finished setup and explain basic operation and the next care steps.']],'cta_title'=>'Planning a new purifier setup?','cta_text'=>'Ask about installation, replacement or a commercial RO project.','cta_label'=>'Discuss your project'],
    'testimonials'=>['eyebrow'=>'The things customers notice','title'=>'Good service is built on','accent'=>'small details.','intro'=>'We aim to make every visit clear, considerate and easy to understand.','cards'=>[['title'=>'Honest recommendations','text'=>'Understand what your purifier needs and why before you decide on any repair or replacement.'],['title'=>'Respect for your home','text'=>'Careful work, clear communication and attention to your kitchen or business space.'],['title'=>'Support close to home','text'=>'A local Jhansi team for installation, repair, water testing and ongoing purifier care.']],'cta_title'=>'Ready to book your own visit?','cta_text'=>'Let our team know what you need and where you are in Jhansi.','cta_label'=>'Contact our team'],
-   'contact'=>['eyebrow'=>'Reach us in the way that suits you','title'=>'Talk to a local','accent'=>'water care team.','intro'=>'Call for a quick question, message us on WhatsApp or send a booking request with the form above.','cards'=>[['title'=>'Call our team','text'=>'Speak with us about your purifier and service needs.','label'=>'Call now'],['title'=>'Message on WhatsApp','text'=>'Share your purifier brand, location and what you need.','label'=>'Start a conversation'],['title'=>'Find our location','text'=>'Visit or get directions to our Jhansi location.','label'=>'Open directions']]]
+   'contact'=>['eyebrow'=>'Reach us in the way that suits you','title'=>'Talk to a local','accent'=>'water care team.','intro'=>'Call for a quick question, message us on WhatsApp or send a booking request with the form above.','cards'=>[['title'=>'Call our team','text'=>'Speak with us about your purifier and service needs.','label'=>'Call now','url'=>'','action'=>'phone'],['title'=>'Message on WhatsApp','text'=>'Share your purifier brand, location and what you need.','label'=>'Start a conversation','url'=>'','action'=>'whatsapp'],['title'=>'Find our location','text'=>'Visit or get directions to our Jhansi location.','label'=>'Open directions','url'=>'','action'=>'map']]]
   ],
   'services'=>[
    ['title'=>'RO Installation','price'=>'From ₹350','description'=>'नया RO लगवाना है? हमसे संपर्क करें!','button'=>'Book Installation','image'=>'hero-kitchen-1.jpg','points'=>['Professional RO installation','Proper fitting & pipe connections','TDS check after installation']],
@@ -237,30 +239,56 @@ function default_content(): array {
   'areas'=>['Civil Lines','Sipri Bazar','Nagra','Sadar Bazar','Cantt Area','Medical College Road','Bundelkhand University','Gwalior Road','Kanpur Road','Shivaji Nagar','Premnagar','Babina']
  ];
 }
-function content_path(): string { return __DIR__.'/content.json'; }
-function site_content(): array {
- $defaults=default_content(); $path=content_path();
- if(!is_file($path)) return $defaults;
- $data=json_decode((string)file_get_contents($path),true);
- if(!is_array($data)) return $defaults;
- $merged=$defaults;
- $savedSettings=is_array($data['settings']??null)?$data['settings']:[];
- $merged['settings']=array_replace($defaults['settings'],$savedSettings);
- foreach(['services','products','plans','gallery','reviews','faqs','areas'] as $key) if(isset($data[$key]) && is_array($data[$key])) $merged[$key]=$data[$key];
- foreach($defaults['page_details'] as $page=>$defaultsForPage) { $savedPage=is_array($data['page_details'][$page]??null)?$data['page_details'][$page]:[]; $merged['page_details'][$page]=array_replace($defaultsForPage,$savedPage); foreach(($defaultsForPage['cards']??[]) as $i=>$card) $merged['page_details'][$page]['cards'][$i]=array_replace($card,is_array($savedPage['cards'][$i]??null)?$savedPage['cards'][$i]:[]); }
- foreach(['hero_images','brands'] as $key) if(!isset($savedSettings[$key]) || !is_array($savedSettings[$key])) $merged['settings'][$key]=$defaults['settings'][$key];
- return $merged;
+/** Merge objects with defaults while preserving intentionally empty and reordered lists. */
+function merge_content(array $defaults, array $saved): array {
+ foreach($saved as $key=>$value) {
+  if(is_array($value) && isset($defaults[$key]) && is_array($defaults[$key]) && !array_is_list($defaults[$key]) && !array_is_list($value)) $defaults[$key]=merge_content($defaults[$key],$value);
+  else $defaults[$key]=$value;
+ }
+ return $defaults;
 }
-function save_content(array $content): bool {
- $path=content_path(); $dir=dirname($path);
- if(!is_dir($dir) && !mkdir($dir,0755,true) && !is_dir($dir)) return false;
- $json=json_encode($content,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE);
- if($json===false) return false;
- $temporary=$path.'.tmp';
- if(file_put_contents($temporary,$json,LOCK_EX)===false) return false;
- return rename($temporary,$path);
+function hydrate_content(array $saved): array {
+  $defaults=default_content();
+  $merged=merge_content($defaults,$saved);
+  if(array_key_exists('area_profiles',$saved)) $merged['area_profiles']=$saved['area_profiles'];
+  foreach(['services','products','plans','gallery','reviews','faqs'] as $collection) {
+   $sample=$defaults[$collection][0];
+   foreach($merged[$collection] as &$item) {
+    foreach($sample as $key=>$value) if(!array_key_exists($key,$item)) $item[$key]=is_array($value)?[]:(is_bool($value)?false:'');
+   }
+   unset($item);
+  }
+  foreach($merged['page_details']['contact']['cards'] as $i=>&$card) if(!isset($card['url'])) $card['url']=$defaults['page_details']['contact']['cards'][$i]['url']??'/contact';
+  unset($card);
+  foreach($merged['page_details']['contact']['cards'] as $i=>&$card) if(!isset($card['action'])) $card['action']=$defaults['page_details']['contact']['cards'][$i]['action']??'phone';
+  unset($card);
+  return $merged;
+}
+function site_content(): array {
+ try { return hydrate_content(db_document('content')??[]); }
+ catch(Throwable $error) { database_unavailable($error); }
+}
+function save_content(array $content): bool { return db_save_document('content',$content); }
+
+/** Apply edits to the latest site document while holding its database lock. */
+function update_site_content(callable $change): void {
+    db()->beginTransaction();
+    try {
+        db()->prepare('INSERT IGNORE INTO site_documents (document_key,payload) VALUES (?,?)')->execute(['content','{}']);
+        $query=db()->prepare('SELECT payload FROM site_documents WHERE document_key=? FOR UPDATE');
+        $query->execute(['content']);
+        $latest=hydrate_content(json_decode($query->fetchColumn(),true,512,JSON_THROW_ON_ERROR));
+        save_content($change($latest));
+        db()->commit();
+    } catch(Throwable $error) {
+        db()->rollBack();
+        throw $error;
+    }
 }
 $content=site_content();
+$cmsPage=basename((string)(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS,1)[0]['file']??($_SERVER['SCRIPT_FILENAME']??'')),'.php');
+if($cmsPage==='index') $cmsPage='home';
 $settings=$content['settings'];
 $services=$content['services']; $products=$content['products']; $plans=$content['plans'];
 $gallery=$content['gallery']; $reviews=$content['reviews']; $faqs=$content['faqs']; $areas=$content['areas'];
+ if (basename((string)($_SERVER['SCRIPT_FILENAME']??''))!=='admin.php' && PHP_SAPI!=='cli') ob_start('cms_render_layout');

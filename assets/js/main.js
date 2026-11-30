@@ -1,22 +1,9 @@
 (() => {
-  const serviceCards = [...document.querySelectorAll('.services-section .service-card')];
-  if (serviceCards.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.gsap && window.ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.set(serviceCards, { autoAlpha: 0, y: 30 });
-    serviceCards.forEach((card, index) => gsap.to(card, {
-      autoAlpha: 1, y: 0, duration: 2, ease: 'power2.out',
-      scrollTrigger: { trigger: card, start: 'top 88%', once: true },
-      delay: (index % 3) * 0.12
-    }));
-  } else {
-    serviceCards.forEach(card => { card.style.opacity = '1'; card.style.visibility = 'visible'; card.style.transform = 'none'; });
-  }
-
   const brandSection = document.querySelector('.brand-feature-section');
   if (brandSection && window.gsap && window.ScrollTrigger && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     gsap.registerPlugin(ScrollTrigger);
     const brandHeading = brandSection.querySelector('.brand-feature-heading');
-    const brandItems = brandSection.querySelectorAll('.brand-feature-card, .brand-feature-more > div > span, .brand-service-card');
+    const brandItems = brandSection.querySelectorAll('.brand-feature-card, .brand-feature-more > div > span');
     if (brandHeading) gsap.from(brandHeading, { y: 28, autoAlpha: 0, duration: .8, ease: 'power2.out', scrollTrigger: { trigger: brandHeading, start: 'top 88%', once: true } });
     if (brandItems.length) gsap.from(brandItems, { y: 30, autoAlpha: 0, duration: .8, stagger: .12, ease: 'power2.out', scrollTrigger: { trigger: brandSection.querySelector('.brand-feature-grid'), start: 'top 88%', once: true } });
   }
@@ -49,20 +36,29 @@
     if (event.key === 'Escape' && mobileNav && !mobileNav.hidden) setMenuOpen(false);
   });
 
-  const slides = [...document.querySelectorAll('.hero-slide')];
-  const indicators = [...document.querySelectorAll('.hero-indicators span')];
+  let slides = [...document.querySelectorAll('.hero-slide')];
+  let indicators = [...document.querySelectorAll('.hero-indicators button')];
+  let heroTimer;
   let activeSlide = Math.max(0, slides.findIndex(slide => slide.classList.contains('is-active')));
   const showSlide = index => {
     activeSlide = index;
     slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index));
     indicators.forEach((dot, i) => dot.classList.toggle('active', i === index));
+    indicators.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === index)));
   };
-  if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    window.setInterval(() => {
-      showSlide((activeSlide + 1) % slides.length);
-    }, 3500);
-  }
-  indicators.forEach((indicator, index) => indicator.addEventListener('click', () => showSlide(index)));
+  const configureHero = () => {
+    clearInterval(heroTimer);
+    slides = [...document.querySelectorAll('.hero-slide')];
+    indicators = [...document.querySelectorAll('.hero-indicators button')];
+    showSlide(0);
+    if (slides.length > 1 && homeHero?.dataset.autoplay !== '0' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const interval = Math.max(2000, Math.min(30000, Number(homeHero?.dataset.interval) || 4000));
+      heroTimer = window.setInterval(() => showSlide((activeSlide + 1) % slides.length), interval);
+    }
+    indicators.forEach((indicator, index) => { indicator.onclick = () => showSlide(index); });
+  };
+  configureHero();
+  document.addEventListener('hero:updated', configureHero);
 
   document.querySelectorAll('.faq-item button').forEach(button => button.addEventListener('click', () => {
     const item = button.closest('.faq-item'); const wasOpen = button.getAttribute('aria-expanded') === 'true';
@@ -194,13 +190,4 @@
     }
   }
 
-  document.querySelector('#booking-form')?.addEventListener('submit', event => {
-    event.preventDefault(); const data = new FormData(event.currentTarget);
-    const msg = `Hello, I would like to book ${data.get('service')}.\nName: ${data.get('name')}\nPhone: ${data.get('phone')}\nDetails: ${data.get('message') || 'Please contact me to confirm a convenient time.'}`;
-    const target = (document.body.dataset.whatsapp || '').replace(/\D/g, '');
-    const url = target ? `https://wa.me/${target}?text=${encodeURIComponent(msg)}` : document.querySelector('a[href^="tel:"]')?.href;
-    if (!url) return;
-    const popup = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!popup) window.location.href = url;
-  });
 })();

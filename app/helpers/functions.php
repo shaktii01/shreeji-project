@@ -1,7 +1,29 @@
 <?php
 function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
-function wa(string $message = ''): string { global $settings; $number=preg_replace('/\D+/', '', (string)($settings['whatsapp'] ?? '917376098599')); return $number!=='' ? 'https://wa.me/' . $number . ($message !== '' ? '?text=' . rawurlencode($message) : '') : 'tel:'.rawurlencode(site_phone()); }
+function wa(string $message = ''): string { global $settings; $number=preg_replace('/\D+/', '', (string)($settings['whatsapp'] ?? '917376098599')); return $number!=='' ? 'https://wa.me/' . $number . ($message !== '' ? '?text=' . rawurlencode($message) : '') : site_phone_url(); }
 function site_phone(): string { global $settings; return (string)($settings['phone'] ?? '+917376098599'); }
+function site_phone_url(): string { return 'tel:'.preg_replace('/[^0-9+]/','',site_phone()); }
+
+function valid_contact_web_url(string $url): bool {
+    return filter_var($url,FILTER_VALIDATE_URL)!==false && preg_match('~^https?://~i',$url)
+        && parse_url($url,PHP_URL_USER)===null && parse_url($url,PHP_URL_PASS)===null;
+}
+
+function site_map_url(): string {
+    global $settings;
+    $link=$settings['map_url']??'';
+    return valid_contact_web_url($link)?$link:'https://maps.google.com/?q='.rawurlencode($settings['address']??'');
+}
+
+function site_social_links(): array {
+    global $settings;
+    $links=[];
+    foreach(['Facebook'=>'facebook_url','Instagram'=>'instagram_url'] as $label=>$key) {
+        $url=$settings[$key]??'';
+        if(valid_contact_web_url($url)) $links[$label]=$url;
+    }
+    return $links;
+}
 function split_list(string $text): array { return array_values(array_filter(array_map('trim', preg_split('/\r?\n/', $text) ?: []), static fn($v)=>$v!=='')); }
 function admin_config_path(): string { return dirname(__DIR__).'/data/admin.json'; }
 
@@ -9,7 +31,7 @@ function admin_config_path(): string { return dirname(__DIR__).'/data/admin.json
 function asset_image_url(string $image): string {
  $image=trim($image);
  if($image==='') return '/assets/images/hero-kitchen-1.jpg';
- if(str_starts_with($image,'uploads/')) return '/assets/'.implode('/', array_map('rawurlencode', explode('/', $image)));
+ if(str_starts_with($image,'uploads/')) return '/assets/uploads.php?file='.rawurlencode(basename($image));
  if(str_starts_with($image,'http://') || str_starts_with($image,'https://') || str_starts_with($image,'/')) return $image;
  return '/assets/images/'.$image;
 }
@@ -40,12 +62,6 @@ function product_images(array $product): array {
   }
  }
  if(!$list) $list[]='hero-kitchen-1.jpg';
- if(count($list)===1) {
-  foreach(['hero-kitchen-1.jpg','hero-kitchen-2.jpg','hero-kitchen-3.jpg','pureit-ultima-rock.jpg'] as $fallback) {
-   if(!in_array($fallback, $list, true)) $list[]=$fallback;
-   if(count($list)>=3) break;
-  }
- }
  return $list;
 }
 
@@ -133,7 +149,7 @@ function find_product_by_slug(array $products, string $slug): ?array {
 /** Generate a URL-safe slug for a Jhansi service area. */
 function area_slug(string $area): string {
  $slug=strtolower(trim((string)preg_replace('/[^a-z0-9]+/i', '-', $area), '-'));
- return $slug!=='' ? $slug : 'jhansi';
+ return $slug!=='' ? $slug : 'area-'.substr(hash('sha256',trim($area)),0,16);
 }
 
 /** Build the SEO landing page URL for a service area. */
@@ -165,8 +181,17 @@ function area_reviews(array $reviews, string $area): array {
  return $matched;
 }
 
+function review_initial(string $name): string {
+ preg_match('/^\X/u',trim($name),$match);
+ return strtoupper($match[0]??'C');
+}
+
+function review_rating(array $review): int {
+ return max(0,min(5,(int)($review['stars']??5)));
+}
+
 /** Return locally tailored SEO copy, water profile, landmarks and unique FAQs for each Jhansi area. */
-function area_seo_profile(string $area): array {
+function default_area_profiles(): array {
  $profiles=[
   'civil-lines'=>[
    'water_source'=>'Mixed municipal supply & residential borewell lines',
@@ -375,8 +400,20 @@ function area_seo_profile(string $area): array {
   ]
  ];
 
+ return $profiles;
+}
+
+function area_seo_profile(string $area): array {
+ global $content;
+ $profiles=$content['area_profiles'] ?? default_area_profiles();
  $slug=area_slug($area);
- if(isset($profiles[$slug])) return $profiles[$slug];
+ if(isset($profiles[$slug])) {
+  $profile=$profiles[$slug];
+  foreach($profile['faqs']??[] as $index=>$faq) {
+   $profile['faqs'][$index]['a']=str_replace('+91 73760 98599',site_phone(),$faq['a']);
+  }
+  return $profile;
+ }
 
  return [
   'water_source'=>'Borewell, tanker & municipal supply',

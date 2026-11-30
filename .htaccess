@@ -8,10 +8,16 @@ ErrorDocument 404 /404.php
  # Force HTTPS on Hostinger / reverse-proxy setups
  RewriteCond %{HTTPS} !=on
  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+ RewriteCond %{HTTP_HOST} !^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$ [NC]
  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
  # Block direct public access to internal application & repository directories
- RewriteRule ^(?:app|storage|database|vendor|\.git|php-converted)(?:/|$) - [F,L,NC]
+ RewriteRule ^(?:app|storage|database|tests|vendor|\.git|php-converted)(?:/|$) - [F,L,NC]
+
+ # Reflect catalog and area changes in search-engine discovery.
+ RewriteRule ^login/?$ login.php [L,QSA]
+ RewriteRule ^sitemap\.xml$ sitemap.php [L]
+ RewriteRule ^robots\.txt$ robots.php [L]
 
  # Stream uploaded images securely from app/uploads/ via PHP proxy
  RewriteRule ^assets/uploads/(image-[a-f0-9]+\.(?:jpg|png|webp))$ /assets/uploads.php?file=$1 [L,NC,QSA]

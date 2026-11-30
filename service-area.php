@@ -15,29 +15,29 @@ if ($isNotFound) {
 
 $pageKey = 'portfolio';
 $heroPhoneDisplay = preg_replace('/^(\+91)(\d{5})(\d{5})$/', '$1 $2 $3', site_phone()) ?: site_phone();
-$pageTitles = ['home'=>'Water Purifier Solutions in Jhansi','services'=>'RO Services & AMC Plans in Jhansi','products'=>'Water Purifiers & RO Products in Jhansi','portfolio'=>'Our Installations & Service Portfolio','testimonials'=>'Customer Reviews & FAQs','contact'=>'Book RO Service in Jhansi'];
+$pageTitles = ['home'=>cms_text('service-area', 'text_c067c6a15fbd'),'services'=>cms_text('service-area', 'text_e11543770929'),'products'=>cms_text('service-area', 'text_d06a7104e67f'),'portfolio'=>cms_text('service-area', 'text_23edc164e2de'),'testimonials'=>cms_text('service-area', 'text_12ba87ff3ac5'),'contact'=>cms_text('service-area', 'text_6975275cae6b')];
 $canonicalBase = rtrim(SITE_URL, '/');
 
 if ($areaName !== null) {
   $profile = area_seo_profile($areaName);
   $areaReviews = area_reviews($reviews, $areaName);
-  $pageTitle = 'RO Purifier Service in ' . $areaName . ', Jhansi | Sales, Repair & AMC | ' . $settings['site_name'];
-  $description = 'RO water purifier sales, installation, repair & AMC maintenance in ' . $areaName . ', Jhansi. Genuine spares, water TDS check & same-day technician visits from ₹250. Call ' . $heroPhoneDisplay . '.';
+  $pageTitle = cms_text('service-area', 'text_cc021f7e070f') . $areaName . ', Jhansi | Sales, Repair & AMC | ' . $settings['site_name'];
+  $description = cms_text('service-area', 'text_899246772a4d') . $areaName . ', Jhansi. Genuine spares, water TDS check & same-day technician visits from ₹250. Call ' . $heroPhoneDisplay . '.';
   $pageUrl = $canonicalBase . area_url($areaName);
 
   $serviceSchema = [
     '@context' => 'https://schema.org',
     '@type' => 'Service',
-    'name' => 'RO Purifier Service, Installation & Repair in ' . $areaName . ', Jhansi',
+    'name' => cms_text('service-area', 'text_a2bbbd53f214') . $areaName . ', Jhansi',
     'description' => $description,
-    'serviceType' => ['RO Purifier Service', 'RO Water Purifier Repair', 'RO Installation', 'Annual Maintenance (AMC)', 'Water TDS Testing'],
+    'serviceType' => [cms_text('service-area', 'text_2c0f9e886c5d'), cms_text('service-area', 'text_030e7f2b1740'), cms_text('service-area', 'text_db27d0e99d72'), cms_text('service-area', 'text_565355a2d6c9'), cms_text('service-area', 'text_76983b28cfc8')],
     'provider' => [
       '@type' => 'LocalBusiness',
       'name' => $settings['site_name'],
       'telephone' => site_phone(),
       'url' => $canonicalBase,
-      'openingHours' => 'Mo-Su 09:00-20:00',
-      'address' => ['@type'=>'PostalAddress','streetAddress'=>$settings['address'],'addressLocality'=>'Jhansi','addressRegion'=>'Uttar Pradesh','postalCode'=>'284003','addressCountry'=>'IN']
+      'openingHours' => $settings['structured_hours'],
+      'address' => ['@type'=>'PostalAddress','streetAddress'=>$settings['address'],'addressLocality'=>'Jhansi','addressRegion'=>cms_text('service-area', 'text_9b33e10d3a17'),'postalCode'=>'284003','addressCountry'=>'IN']
     ],
     'areaServed' => [
       ['@type'=>'Place','name'=>$areaName . ', Jhansi, Uttar Pradesh'],
@@ -59,7 +59,7 @@ if ($areaName !== null) {
     '@type' => 'BreadcrumbList',
     'itemListElement' => [
       ['@type'=>'ListItem','position'=>1,'name'=>'Home','item'=>$canonicalBase.'/'],
-      ['@type'=>'ListItem','position'=>2,'name'=>'Portfolio & Service Areas','item'=>$canonicalBase.'/portfolio#areas'],
+      ['@type'=>'ListItem','position'=>2,'name'=>cms_text('service-area', 'text_637770d3aa9c'),'item'=>$canonicalBase.'/portfolio#areas'],
       ['@type'=>'ListItem','position'=>3,'name'=>$areaName.', Jhansi','item'=>$pageUrl]
     ]
   ];
@@ -69,12 +69,13 @@ if ($areaName !== null) {
     '<script type="application/ld+json">'.json_encode($faqSchema, $flags).'</script>'.
     '<script type="application/ld+json">'.json_encode($breadcrumbSchema, $flags).'</script>';
 } elseif ($isIndexMode) {
-  $pageTitle = 'RO Water Purifier Service Areas in Jhansi | ' . $settings['site_name'];
-  $description = 'Explore all 12 Jhansi neighbourhoods served by Shree Ji Enterprises for RO water purifier sales, installation, repair and AMC plans.';
+  $pageTitle = cms_text('service-area', 'text_19c3fb6115b5') . $settings['site_name'];
+  // Older saved descriptions contain the original fixed number of neighbourhoods.
+  $description = str_replace('all 12 Jhansi neighbourhoods','the Jhansi neighbourhoods',cms_text('service-area','text_a6906e4e2e0d'));
   $pageUrl = $canonicalBase . '/service-area';
 } else {
-  $pageTitle = 'Service Area Not Found | ' . $settings['site_name'];
-  $description = 'Browse all Jhansi neighbourhoods covered by Shree Ji Enterprises for RO sales and service.';
+  $pageTitle = cms_text('service-area', 'text_0926677acee9') . $settings['site_name'];
+  $description = cms_text('service-area', 'text_aa606c2ff7dd');
   $pageUrl = $canonicalBase . '/service-area';
 }
 
@@ -85,13 +86,13 @@ require __DIR__.'/app/includes/header.php';
 <?php if ($isNotFound || $isIndexMode): ?>
   <section class="page-hero area-seo-hero">
     <div class="container">
-      <nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/portfolio#areas">Portfolio</a><span aria-hidden="true">/</span><span aria-current="page">Service Areas</span></nav>
-      <span class="eyebrow"><?= $isNotFound ? 'Area directory' : 'Jhansi local coverage' ?></span>
-      <h1><?= $isNotFound ? 'Service area not <em>found.</em>' : 'RO Water Purifier Service <em>Across Jhansi.</em>' ?></h1>
-      <p><?= $isNotFound ? 'Select your Jhansi locality below for dedicated RO repair, installation, maintenance and local water quality details.' : 'Select your neighbourhood below to view local water TDS guidance, same-day RO technician support and tailored maintenance details.' ?></p>
+      <nav class="page-breadcrumb" aria-label="<?= e(cms_text('service-area', 'aria-label_2bd873d6c734')) ?>"><a href="<?= e(cms_text('service-area', 'url_8a5edab28263')) ?>"><?= e(cms_text('service-area', 'text_3a78695388b3')) ?></a><span aria-hidden="true">/</span><a href="<?= e(cms_text('service-area', 'url_0232f761909a')) ?>"><?= e(cms_text('service-area', 'text_1853eb2e9e5e')) ?></a><span aria-hidden="true">/</span><span aria-current="page"><?= e(cms_text('service-area', 'text_d09743507e9f')) ?></span></nav>
+      <span class="eyebrow"><?= $isNotFound ? e(cms_text('service-area', 'text_9fd5073f005d')) : e(cms_text('service-area', 'text_6bbb19a04941')) ?></span>
+      <h1><?= $isNotFound ? cms_markup('service-area', 'text_c5bd50baf653') : cms_markup('service-area', 'text_021423bc6f30') ?></h1>
+      <p><?= $isNotFound ? e(cms_text('service-area', 'text_abddfc582a8d')) : e(cms_text('service-area', 'text_ad126b6d193f')) ?></p>
       <div class="page-hero-actions">
-        <a class="button button-gold" href="tel:<?= e(site_phone()) ?>">Call <?= e($heroPhoneDisplay) ?></a>
-        <a class="button button-inquiry" href="<?= e(wa('Hi, I would like to book RO purifier service in Jhansi.')) ?>" target="_blank" rel="noopener noreferrer">Book on WhatsApp</a>
+        <a class="button button-gold" href="<?= e(site_phone_url()) ?>"><?= e(cms_text('service-area', 'text_d6e645b7d2b2')) ?> <?= e($heroPhoneDisplay) ?></a>
+        <a class="button button-inquiry" href="<?= e(wa(cms_text('service-area', 'text_12982c65e641'))) ?>" target="_blank" rel="noopener noreferrer"><?= e(cms_text('service-area', 'text_3f54fdae4dbf')) ?></a>
       </div>
     </div>
   </section>
@@ -101,10 +102,10 @@ require __DIR__.'/app/includes/header.php';
       <div class="area-directory-grid">
         <?php foreach ($areas as $a): $p = area_seo_profile($a); ?>
           <a class="area-directory-card" href="<?= e(area_url($a)) ?>">
-            <span class="area-dir-tag">Jhansi Local Care</span>
-            <h2>RO Purifier Service in <?= e($a) ?></h2>
+            <span class="area-dir-tag"><?= e(cms_text('service-area', 'text_da3b0cdeeb10')) ?></span>
+            <h2><?= e(cms_text('service-area', 'text_856a864c29d3')) ?> <?= e($a) ?></h2>
             <p><?= e($p['nearby']) ?></p>
-            <span class="area-dir-meta"><?= e($p['response_time']) ?> &rarr;</span>
+            <span class="area-dir-meta"><?= e($p['response_time']) ?> <?= e(cms_text('service-area', 'text_161660030aa6')) ?></span>
           </a>
         <?php endforeach ?>
       </div>
@@ -112,7 +113,7 @@ require __DIR__.'/app/includes/header.php';
   </section>
 <?php else: ?>
   <?php
-    $areaWaMsg = 'Hi, I am in ' . $areaName . ', Jhansi and would like to book an RO purifier service / inquiry.';
+    $areaWaMsg = cms_text('service-area', 'text_3627b9236f33') . $areaName . ', Jhansi and would like to book an RO purifier service / inquiry.';
     $relatedAreaNames = [];
     foreach (($profile['related_slugs'] ?? []) as $relSlug) {
       $match = find_area_by_slug($areas, $relSlug);
@@ -122,24 +123,24 @@ require __DIR__.'/app/includes/header.php';
   ?>
   <section class="page-hero area-seo-hero">
     <div class="container">
-      <nav class="page-breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a><span aria-hidden="true">/</span>
-        <a href="/portfolio#areas">Portfolio</a><span aria-hidden="true">/</span>
-        <a href="/service-area">Service Areas</a><span aria-hidden="true">/</span>
-        <span aria-current="page"><?= e($areaName) ?>, Jhansi</span>
+      <nav class="page-breadcrumb" aria-label="<?= e(cms_text('service-area', 'aria-label_2bd873d6c734')) ?>">
+        <a href="<?= e(cms_text('service-area', 'url_8a5edab28263')) ?>"><?= e(cms_text('service-area', 'text_3a78695388b3')) ?></a><span aria-hidden="true">/</span>
+        <a href="<?= e(cms_text('service-area', 'url_0232f761909a')) ?>"><?= e(cms_text('service-area', 'text_1853eb2e9e5e')) ?></a><span aria-hidden="true">/</span>
+        <a href="<?= e(cms_text('service-area', 'url_de65e49208d2')) ?>"><?= e(cms_text('service-area', 'text_d09743507e9f')) ?></a><span aria-hidden="true">/</span>
+        <span aria-current="page"><?= e($areaName) ?><?= e(cms_text('service-area', 'text_af5e0f2e9033')) ?></span>
       </nav>
-      <span class="eyebrow">Doorstep Water Purifier Store &amp; Service &middot; <?= e($areaName) ?>, Jhansi</span>
-      <h1>RO Purifier Service in <em><?= e($areaName) ?>, Jhansi.</em></h1>
+      <span class="eyebrow"><?= e(cms_text('service-area', 'text_05e03cb54e6d')) ?> <?= e($areaName) ?><?= e(cms_text('service-area', 'text_af5e0f2e9033')) ?></span>
+      <h1><?= e(cms_text('service-area', 'text_856a864c29d3')) ?> <em><?= e($areaName) ?><?= e(cms_text('service-area', 'text_27c4f1ecd6aa')) ?></em></h1>
       <p><?= e($profile['intro']) ?></p>
       <div class="page-hero-actions">
-        <a class="button button-gold" href="tel:<?= e(site_phone()) ?>">Call <?= e($heroPhoneDisplay) ?></a>
-        <a class="button button-inquiry" href="<?= e(wa($areaWaMsg)) ?>" target="_blank" rel="noopener noreferrer">WhatsApp in <?= e($areaName) ?></a>
-        <a class="button button-outline" href="/products">Explore Purifiers &rarr;</a>
+        <a class="button button-gold" href="<?= e(site_phone_url()) ?>"><?= e(cms_text('service-area', 'text_d6e645b7d2b2')) ?> <?= e($heroPhoneDisplay) ?></a>
+        <a class="button button-inquiry" href="<?= e(wa($areaWaMsg)) ?>" target="_blank" rel="noopener noreferrer"><?= e(cms_text('service-area', 'text_7dd43bc8121a')) ?> <?= e($areaName) ?></a>
+        <a class="button button-outline" href="<?= e(cms_text('service-area', 'url_d66ca189b1e7')) ?>"><?= e(cms_text('service-area', 'text_a7e2b5cbc5e5')) ?></a>
       </div>
       <div class="page-hero-note">
-        <span aria-hidden="true">&#10022;</span> <?= e($profile['response_time']) ?> <i></i>
-        <span aria-hidden="true">&#10003;</span> Service from ₹250 <i></i>
-        <span aria-hidden="true">&#10003;</span> Genuine parts &amp; TDS check
+        <span aria-hidden="true"><?= e(cms_text('service-area', 'text_3191b52693ec')) ?></span> <?= e($profile['response_time']) ?> <i></i>
+        <span aria-hidden="true"><?= e(cms_text('service-area', 'text_1dabba21cdad')) ?></span> <?= e(cms_text('service-area', 'text_f3c25880d354')) ?> <i></i>
+        <span aria-hidden="true"><?= e(cms_text('service-area', 'text_1dabba21cdad')) ?></span> <?= e(cms_text('service-area', 'text_bca7eeea78e0')) ?>
       </div>
     </div>
   </section>
@@ -147,55 +148,55 @@ require __DIR__.'/app/includes/header.php';
   <section class="section area-pillars-section" id="local-services">
     <div class="container">
       <div class="area-section-head">
-        <span class="eyebrow">Core services in <?= e($areaName) ?></span>
-        <h2>RO Repair, Installation &amp; <em>Maintenance in <?= e($areaName) ?></em></h2>
-        <p>Transparent quotes, trained local technicians and multi-brand expertise across <?= e($areaName) ?>, Jhansi.</p>
+        <span class="eyebrow"><?= e(cms_text('service-area', 'text_d1459987eb0c')) ?> <?= e($areaName) ?></span>
+        <h2><?= e(cms_text('service-area', 'text_5ee1787bb66f')) ?> <em><?= e(cms_text('service-area', 'text_ffe5939be83e')) ?> <?= e($areaName) ?></em></h2>
+        <p><?= e(cms_text('service-area', 'text_eb2a63b5b1a6')) ?> <?= e($areaName) ?><?= e(cms_text('service-area', 'text_27c4f1ecd6aa')) ?></p>
       </div>
 
       <div class="area-pillars-grid">
         <article class="area-pillar-card">
-          <span class="area-pillar-num">01</span>
+          <span class="area-pillar-num"><?= e(cms_text('service-area', 'text_938db8c9f82c')) ?></span>
           <div class="area-pillar-head">
-            <h3>RO Repair &amp; Troubleshooting</h3>
-            <span>Starts ₹250</span>
+            <h3><?= e(cms_text('service-area', 'text_19bfdf554032')) ?></h3>
+            <span><?= e(cms_text('service-area', 'text_34bfb7473ff0')) ?></span>
           </div>
           <p><?= e($profile['repair_note']) ?></p>
           <ul>
-            <li>&#10003; Leakage, low flow &amp; pump repair</li>
-            <li>&#10003; All major brands serviced</li>
-            <li>&#10003; Raw vs. pure TDS check included</li>
+            <li><?= e(cms_text('service-area', 'text_519c0213ce04')) ?></li>
+            <li><?= e(cms_text('service-area', 'text_8c9ef20767a8')) ?></li>
+            <li><?= e(cms_text('service-area', 'text_84a614d4dc9d')) ?></li>
           </ul>
-          <a class="area-pillar-link" href="<?= e(wa('Hi, I need RO repair in ' . $areaName . ', Jhansi.')) ?>" target="_blank" rel="noopener noreferrer">Book repair in <?= e($areaName) ?> &rarr;</a>
+          <a class="area-pillar-link" href="<?= e(wa(cms_text('service-area', 'text_aabbe4106d6b') . $areaName . ', Jhansi.')) ?>" target="_blank" rel="noopener noreferrer"><?= e(cms_text('service-area', 'text_614e9fc9e152')) ?> <?= e($areaName) ?> <?= e(cms_text('service-area', 'text_161660030aa6')) ?></a>
         </article>
 
         <article class="area-pillar-card area-pillar-featured">
-          <span class="area-pillar-num">02</span>
+          <span class="area-pillar-num"><?= e(cms_text('service-area', 'text_a953f09a1b6b')) ?></span>
           <div class="area-pillar-head">
-            <h3>RO Installation &amp; Sales</h3>
-            <span>From ₹350</span>
+            <h3><?= e(cms_text('service-area', 'text_5d182139e10e')) ?></h3>
+            <span><?= e(cms_text('service-area', 'text_807796b720b7')) ?></span>
           </div>
           <p><?= e($profile['install_note']) ?></p>
           <ul>
-            <li>&#10003; New purifier &amp; online-purchase setup</li>
-            <li>&#10003; RO uninstallation &amp; home shifting</li>
-            <li>&#10003; Domestic &amp; commercial models</li>
+            <li><?= e(cms_text('service-area', 'text_58158da675c2')) ?></li>
+            <li><?= e(cms_text('service-area', 'text_62fac52aeacb')) ?></li>
+            <li><?= e(cms_text('service-area', 'text_1f7b05e02e86')) ?></li>
           </ul>
-          <a class="area-pillar-link" href="<?= e(wa('Hi, I need RO installation / new purifier in ' . $areaName . ', Jhansi.')) ?>" target="_blank" rel="noopener noreferrer">Book installation in <?= e($areaName) ?> &rarr;</a>
+          <a class="area-pillar-link" href="<?= e(wa(cms_text('service-area', 'text_65c1f053bbce') . $areaName . ', Jhansi.')) ?>" target="_blank" rel="noopener noreferrer"><?= e(cms_text('service-area', 'text_72d980a2c050')) ?> <?= e($areaName) ?> <?= e(cms_text('service-area', 'text_161660030aa6')) ?></a>
         </article>
 
         <article class="area-pillar-card">
-          <span class="area-pillar-num">03</span>
+          <span class="area-pillar-num"><?= e(cms_text('service-area', 'text_0b8efa5a3bf1')) ?></span>
           <div class="area-pillar-head">
-            <h3>AMC &amp; Filter Maintenance</h3>
-            <span>From ₹1,499/yr</span>
+            <h3><?= e(cms_text('service-area', 'text_0d32a1a1415e')) ?></h3>
+            <span><?= e(cms_text('service-area', 'text_1e183a4a87b1')) ?></span>
           </div>
           <p><?= e($profile['maintenance_note']) ?></p>
           <ul>
-            <li>&#10003; Genuine spun, carbon &amp; RO membranes</li>
-            <li>&#10003; Scheduled preventive visits</li>
-            <li>&#10003; Priority breakdown support</li>
+            <li><?= e(cms_text('service-area', 'text_c344e2ea3690')) ?></li>
+            <li><?= e(cms_text('service-area', 'text_8e8bd338db02')) ?></li>
+            <li><?= e(cms_text('service-area', 'text_e33b2d65de5a')) ?></li>
           </ul>
-          <a class="area-pillar-link" href="<?= e(wa('Hi, I want AMC / filter maintenance details for ' . $areaName . ', Jhansi.')) ?>" target="_blank" rel="noopener noreferrer">Ask about AMC in <?= e($areaName) ?> &rarr;</a>
+          <a class="area-pillar-link" href="<?= e(wa(cms_text('service-area', 'text_029b9c7ce056') . $areaName . ', Jhansi.')) ?>" target="_blank" rel="noopener noreferrer"><?= e(cms_text('service-area', 'text_a1799607f1a0')) ?> <?= e($areaName) ?> <?= e(cms_text('service-area', 'text_161660030aa6')) ?></a>
         </article>
       </div>
     </div>
@@ -204,30 +205,30 @@ require __DIR__.'/app/includes/header.php';
   <section class="section area-profile-section" id="local-coverage">
     <div class="container">
       <div class="area-section-head">
-        <span class="eyebrow">Local service coverage</span>
-        <h2>Water Quality &amp; Coverage in <em><?= e($areaName) ?>, Jhansi</em></h2>
-        <p>Sub-localities &amp; landmarks covered: <?= e($profile['nearby']) ?>.</p>
+        <span class="eyebrow"><?= e(cms_text('service-area', 'text_ee8aca597215')) ?></span>
+        <h2><?= e(cms_text('service-area', 'text_077dc4c880d3')) ?> <em><?= e($areaName) ?><?= e(cms_text('service-area', 'text_af5e0f2e9033')) ?></em></h2>
+        <p><?= e(cms_text('service-area', 'text_395959110e80')) ?> <?= e($profile['nearby']) ?>.</p>
       </div>
       <div class="area-info-grid">
         <article class="area-info-card">
-          <small>Local Water Supply</small>
+          <small><?= e(cms_text('service-area', 'text_55df74468dde')) ?></small>
           <h3><?= e($profile['water_source']) ?></h3>
-          <p>We measure raw inlet TDS at your kitchen tap before advising any filter or purifier.</p>
+          <p><?= e(cms_text('service-area', 'text_4d26aa0fc913')) ?></p>
         </article>
         <article class="area-info-card">
-          <small>Typical TDS Range</small>
+          <small><?= e(cms_text('service-area', 'text_fc4613fdd3cc')) ?></small>
           <h3><?= e($profile['tds_range']) ?></h3>
-          <p>Matched membrane selection prevents premature scaling and keeps water taste sweet.</p>
+          <p><?= e(cms_text('service-area', 'text_dcdf9ab93f73')) ?></p>
         </article>
         <article class="area-info-card">
-          <small>Recommended Purifier</small>
+          <small><?= e(cms_text('service-area', 'text_36e9612eb260')) ?></small>
           <h3><?= e($profile['recommended']) ?></h3>
-          <p>Available in compact wall-mounted, alkaline and commercial capacities.</p>
+          <p><?= e(cms_text('service-area', 'text_4f39d0d521a2')) ?></p>
         </article>
         <article class="area-info-card">
-          <small>Technician Availability</small>
+          <small><?= e(cms_text('service-area', 'text_8b92f74c1b10')) ?></small>
           <h3><?= e($profile['response_time']) ?></h3>
-          <p>Open daily 9:00 AM – 8:00 PM across <?= e($areaName) ?> and nearby lanes.</p>
+          <p><?= e(cms_text('service-area', 'text_3e0e6f5f8588')) ?> <?= e($areaName) ?> <?= e(cms_text('service-area', 'text_34ee2149e790')) ?></p>
         </article>
       </div>
     </div>
@@ -249,9 +250,9 @@ require __DIR__.'/app/includes/header.php';
   <section class="section area-products-section" id="local-products">
     <div class="container">
       <div class="area-section-head">
-        <span class="eyebrow">Available in <?= e($areaName) ?></span>
-        <h2>Recommended Water Purifiers for <em><?= e($areaName) ?></em></h2>
-        <p>Delivered and installed in <?= e($areaName) ?>, Jhansi with raw water TDS testing and local warranty support.</p>
+        <span class="eyebrow"><?= e(cms_text('service-area', 'text_59e5d85f147d')) ?> <?= e($areaName) ?></span>
+        <h2><?= e(cms_text('service-area', 'text_79b643478568')) ?> <em><?= e($areaName) ?></em></h2>
+        <p><?= e(cms_text('service-area', 'text_0d136a390590')) ?> <?= e($areaName) ?><?= e(cms_text('service-area', 'text_df3112e3a7d7')) ?></p>
       </div>
       <div class="product-grid">
         <?php foreach ($areaProducts as $productIndex => $p): ?>
@@ -259,7 +260,7 @@ require __DIR__.'/app/includes/header.php';
         <?php endforeach ?>
       </div>
       <div class="catalog-more">
-        <a class="button button-gold" href="/products">View all purifiers &amp; spares &rarr;</a>
+        <a class="button button-gold" href="<?= e(cms_text('service-area', 'url_d66ca189b1e7')) ?>"><?= e(cms_text('service-area', 'text_ebf5b0d11b9c')) ?></a>
       </div>
     </div>
   </section>
@@ -268,23 +269,23 @@ require __DIR__.'/app/includes/header.php';
     <section class="section area-reviews-section" id="local-reviews">
       <div class="container">
         <div class="area-section-head">
-          <span class="eyebrow">Verified local feedback</span>
-          <h2>Customer Reviews from <em><?= e($areaName) ?></em></h2>
-          <p>Shared by homeowners and businesses we have served in <?= e($areaName) ?>, Jhansi.</p>
+          <span class="eyebrow"><?= e(cms_text('service-area', 'text_bc718afd54eb')) ?></span>
+          <h2><?= e(cms_text('service-area', 'text_2d122b16068a')) ?> <em><?= e($areaName) ?></em></h2>
+          <p><?= e(cms_text('service-area', 'text_03ecaf18aafd')) ?> <?= e($areaName) ?><?= e(cms_text('service-area', 'text_27c4f1ecd6aa')) ?></p>
         </div>
         <div class="area-reviews-grid">
-          <?php foreach ($areaReviews as $rev): ?>
+          <?php foreach ($areaReviews as $rev): $stars=review_rating($rev); ?>
             <article class="area-review-card">
               <div class="area-review-top">
-                <span class="area-review-avatar"><?= e(strtoupper(substr(trim((string)$rev['name']), 0, 1) ?: 'S')) ?></span>
+                <span class="area-review-avatar"><?= e(review_initial($rev['name'])) ?></span>
                 <div>
                   <strong><?= e((string)$rev['name']) ?></strong>
                   <small><?= e((string)$rev['area']) ?></small>
                 </div>
-                <span class="area-review-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                <?php if($stars): ?><span class="area-review-stars" aria-label="<?= $stars ?> out of 5 stars"><?= str_repeat('★',$stars).str_repeat('☆',5-$stars) ?></span><?php endif ?>
               </div>
               <p>“<?= e((string)$rev['text']) ?>”</p>
-              <span class="area-review-time"><?= e((string)($rev['time'] ?? 'Local customer')) ?></span>
+              <?php if(!empty($rev['time'])): ?><span class="area-review-time"><?= e($rev['time']) ?></span><?php endif ?>
             </article>
           <?php endforeach ?>
         </div>
@@ -295,12 +296,12 @@ require __DIR__.'/app/includes/header.php';
   <section class="faq-section section area-faq-section" id="area-faq">
     <div class="container faq-layout">
       <div class="faq-intro">
-        <span class="eyebrow"><?= e($areaName) ?> FAQs</span>
-        <h2>Frequently asked questions in <em><?= e($areaName) ?></em></h2>
-        <p>Need immediate RO assistance in <?= e($areaName) ?>, Jhansi? Call or message our local team directly.</p>
+        <span class="eyebrow"><?= e($areaName) ?> <?= e(cms_text('service-area', 'text_9856b7433f84')) ?></span>
+        <h2><?= e(cms_text('service-area', 'text_70c8de438eee')) ?> <em><?= e($areaName) ?></em></h2>
+        <p><?= e(cms_text('service-area', 'text_38566d9b3174')) ?> <?= e($areaName) ?><?= e(cms_text('service-area', 'text_936431f966bc')) ?></p>
         <div class="area-faq-ctas">
-          <a class="button button-gold" href="tel:<?= e(site_phone()) ?>">Call <?= e($heroPhoneDisplay) ?></a>
-          <a class="button button-inquiry" href="<?= e(wa($areaWaMsg)) ?>" target="_blank" rel="noopener noreferrer">WhatsApp Us &rarr;</a>
+          <a class="button button-gold" href="<?= e(site_phone_url()) ?>"><?= e(cms_text('service-area', 'text_d6e645b7d2b2')) ?> <?= e($heroPhoneDisplay) ?></a>
+          <a class="button button-inquiry" href="<?= e(wa($areaWaMsg)) ?>" target="_blank" rel="noopener noreferrer"><?= e(cms_text('service-area', 'text_05e7402e5820')) ?></a>
         </div>
       </div>
       <div class="faq-list">
@@ -308,7 +309,7 @@ require __DIR__.'/app/includes/header.php';
           <article class="faq-item <?= $i === 0 ? 'faq-open' : '' ?>">
             <button type="button" aria-expanded="<?= $i === 0 ? 'true' : 'false' ?>">
               <span><?= e($f['q']) ?></span>
-              <span>&#8964;</span>
+              <span><?= e(cms_text('service-area', 'text_641b9bedb453')) ?></span>
             </button>
             <p <?= $i === 0 ? '' : 'hidden' ?>><?= e($f['a']) ?></p>
           </article>
@@ -321,24 +322,24 @@ require __DIR__.'/app/includes/header.php';
     <div class="container">
       <div class="area-nearby-box">
         <div>
-          <span class="eyebrow">Related Jhansi service areas</span>
-          <h2>Explore nearby <em>Jhansi localities</em></h2>
+          <span class="eyebrow"><?= e(cms_text('service-area', 'text_28db22490f54')) ?></span>
+          <h2><?= e(cms_text('service-area', 'text_051d0148b167')) ?> <em><?= e(cms_text('service-area', 'text_f8e71e1fc6ea')) ?></em></h2>
         </div>
         <?php if ($relatedAreaNames): ?>
           <div class="area-nearby-group">
-            <small>Closest to <?= e($areaName) ?>:</small>
+            <small><?= e(cms_text('service-area', 'text_65862fc75ed4')) ?> <?= e($areaName) ?>:</small>
             <div class="area-nearby-links">
               <?php foreach ($relatedAreaNames as $rel): ?>
-                <a class="is-nearby" href="<?= e(area_url($rel)) ?>">RO Service in <?= e($rel) ?> &rarr;</a>
+                <a class="is-nearby" href="<?= e(area_url($rel)) ?>"><?= e(cms_text('service-area', 'text_d4163de01955')) ?> <?= e($rel) ?> <?= e(cms_text('service-area', 'text_161660030aa6')) ?></a>
               <?php endforeach ?>
             </div>
           </div>
         <?php endif ?>
         <div class="area-nearby-group">
-          <small>All Jhansi service zones:</small>
+          <small><?= e(cms_text('service-area', 'text_8ef79c106fc5')) ?></small>
           <div class="area-nearby-links">
             <?php foreach ($otherAreas as $other): ?>
-              <a href="<?= e(area_url($other)) ?>"><?= e($other) ?> &rarr;</a>
+              <a href="<?= e(area_url($other)) ?>"><?= e($other) ?> <?= e(cms_text('service-area', 'text_161660030aa6')) ?></a>
             <?php endforeach ?>
           </div>
         </div>
@@ -347,4 +348,4 @@ require __DIR__.'/app/includes/header.php';
   </section>
 <?php endif ?>
 </main>
-<footer class="footer"><div class="container"><div class="footer-main"><div class="footer-about"><a class="brand brand-wordmark footer-wordmark" href="/"><span>ShreeJi</span><small>Enterprises</small></a><p>Local expertise for cleaner water. Serving homes and businesses across Jhansi with purifier sales, installation and care.</p><a class="footer-wa" href="<?= e(wa()) ?>" target="_blank" rel="noopener noreferrer">◉ Chat on WhatsApp</a></div><div class="footer-col"><h3>Explore</h3><?php foreach(['Our services'=>'/services','Purifiers'=>'/products','AMC plans'=>'/services#amc','Service areas'=>'/portfolio#areas','Customer reviews'=>'/testimonials','FAQs'=>'/testimonials#faq'] as $l=>$url): ?><a href="<?= e($url) ?>"><?= e($l) ?></a><?php endforeach ?></div><div class="footer-col"><h3>Our services</h3><?php foreach(array_slice($services,0,5) as $s): ?><a href="/services"><?= e($s['title']) ?></a><?php endforeach ?><a href="/contact#contact">Commercial RO solutions</a></div><div class="footer-col"><h3>Areas we serve</h3><?php foreach($areas as $a): ?><a href="<?= e(area_url($a)) ?>"><?= e($a) ?></a><?php endforeach ?></div><div class="footer-contact"><h3>Here when you need us</h3><a href="tel:<?= e(site_phone()) ?>">☎ <?= e(site_phone()) ?></a><span>◷ Daily, 9:00 AM – 8:00 PM</span><span>⌖ <?= e($settings['address']) ?></span></div></div><div class="footer-bottom"><span>© <?= date('Y') ?> <?= e($settings['site_name']) ?>. All rights reserved.</span><span><?= e($settings['footer_note']) ?></span></div></div></footer><div class="floating-actions" role="group" aria-label="Quick contact"><a class="float-call-pill" href="tel:<?= e(site_phone()) ?>" aria-label="<?= e($settings['hero_phone_label']) ?>: <?= e($heroPhoneDisplay ?? site_phone()) ?>"><span class="float-call-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.1 3.8 10 3.2l1.7 4.2-2.1 1.7a15.1 15.1 0 0 0 5.3 5.3l1.7-2.1 4.2 1.7-.6 2.9a3 3 0 0 1-3.3 2.4C9.8 18.2 5.8 14.2 4.7 7.1a3 3 0 0 1 2.4-3.3Z"/></svg></span><span class="float-call-copy"><small><?= e($settings['hero_phone_label']) ?></small><strong><?= e($heroPhoneDisplay ?? site_phone()) ?></strong></span><span class="float-call-arrow" aria-hidden="true">&rarr;</span></a><a class="float-whatsapp" href="<?= e(wa()) ?>" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4.3a11.3 11.3 0 0 0-9.7 17.1L5 27l5.8-1.3A11.3 11.3 0 1 0 16 4.3Z"/><path d="M12.1 10.3c-.3-.7-.7-.7-1-.7h-.8c-.3 0-.8.1-1.2.6-.4.4-1.6 1.5-1.6 3.7s1.6 4.3 1.8 4.6c.2.3 3.1 4.9 7.6 6.1 3.8 1 4.6-.7 5.5-1.4.9-.8 1.1-1.5 1-1.8-.1-.3-.4-.4-.8-.6l-2.6-1.2c-.4-.2-.7-.3-1 .2-.3.4-1.1 1.3-1.4 1.6-.3.3-.5.3-.9.1-.4-.2-1.8-.7-3.4-2.1-1.3-1.1-2.1-2.5-2.4-2.9-.2-.4 0-.6.2-.8l.7-.8c.2-.3.3-.5.5-.8.1-.3.1-.6 0-.8l-1.2-2.9Z"/></svg></a></div><script src="/assets/js/main.js" defer></script></body></html>
+<?php require __DIR__.'/app/includes/footer.php'; ?>

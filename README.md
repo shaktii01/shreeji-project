@@ -1,48 +1,104 @@
-# Shree Ji Enterprises — Hostinger Git Deployment Ready
+# Shree Ji Enterprises website
 
-PHP 8.1+ website with an authenticated content editor (`/admin.php`), product catalog, multi-image product detail pages, and local SEO service-area landing pages for Jhansi.
+PHP 8.1+ website with administrator sign-in at `/login` and a MySQL-backed dashboard at `/admin.php`. Signed-out dashboard visitors are redirected to `/login`; successful sign-in opens the dashboard, and sign-out returns to `/login`. Requires PDO MySQL, fileinfo, sessions, and writable `app/uploads/`. Apache with `mod_rewrite` is recommended for deployment.
 
-## Deployment Folder Structure (Hostinger Git Auto-Deploy to `public_html/`)
+## Configure MySQL
 
-```text
-/domains/shreeji.codnzy.online/public_html/   ← Repository root deployed directly here
-├── .htaccess             ← HTTPS redirect, clean URLs & strict protection for app/ and storage/
-├── index.php             ← Entrypoint
-├── services.php / services/
-├── products.php / products/
-├── product.php / product/
-├── portfolio.php / portfolio/
-├── testimonials.php / testimonials/
-├── contact.php / contact/
-├── service-area.php / service-area/
-├── admin.php
-├── 404.php
-├── robots.txt
-├── sitemap.xml
-├── assets/
-│   ├── css/
-│   ├── images/
-│   ├── js/
-│   └── uploads.php       ← Streams uploaded images securely from app/uploads/
-├── app/                  ← Protected by root .htaccess & app/.htaccess (HTTP 403)
-│   ├── .htaccess
-│   ├── config/
-│   ├── data/             ← Writable by PHP (stores content.json & admin.json)
-│   ├── helpers/
-│   ├── includes/
-│   └── uploads/          ← Writable by PHP (stores uploaded images)
-└── storage/              ← Protected by root .htaccess & storage/.htaccess (HTTP 403)
-```
+1. Create a MySQL database and a database user with access to it. Use `utf8mb4`.
+2. Copy `.env.example` to `.env`. Enter `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. Set `DB_SETUP_KEY` to a long, random private value. For this local XAMPP installation, `.env` is already configured for database `shreeji`, user `root`, and an empty password. The local file is ignored by Git and protected from HTTP access.
+3. From the repository root, run:
 
-## Hostinger Configuration Checklist
+   ```sh
+   php database/install.php
+   ```
 
-1. In Hostinger **hPanel → Git**, deploy `main` directly into `/domains/shreeji.codnzy.online/public_html` (leave the deploy path empty / root `public_html`).
-2. Ensure **PHP 8.1+** and **SSL (HTTPS)** are enabled for `shreeji.codnzy.online`.
-3. Ensure `app/data/` and `app/uploads/` have `755` permissions so `/admin.php` can save `content.json`, `admin.json`, and uploaded images.
-4. Visit `https://shreeji.codnzy.online/admin.php` to create your 12+ character admin password.
+   The installer creates the tables, imports existing `app/data/content.json` and `app/data/admin.json` if present, and otherwise seeds the site content. It never replaces existing MySQL content or an existing admin account. Run it again safely after deployment if needed.
 
-## Local Preview
+4. Open `/login`. Sign in with the configured administrator email and password. For a new installation, enter the private setup key, an administrator email and a password with 12 to 72 characters. Imported password-only accounts must have an email assigned before signing in. Run the installer to add the email column when upgrading an older database.
+5. Ensure PHP can write to `app/uploads/`. Database content and password hashes are stored in MySQL; uploaded image files are stored in this protected directory and served by `assets/uploads.php`.
 
-```bash
+The project automatically loads `.env` for web requests and CLI commands, including the database installer. Server environment variables take priority over `.env`; both take priority over the optional legacy `app/config/database.local.php`. `.env.example` contains no private setup key and can be committed. Never publish or commit your real `.env`.
+
+Additional connected settings are `APP_URL` (leave empty to detect the current host), `APP_TIMEZONE`, `APP_DEBUG`, `ADMIN_SESSION_LIFETIME`, `ADMIN_LOGIN_MAX_ATTEMPTS`, `ADMIN_LOGIN_WINDOW_SECONDS`, `UPLOAD_MAX_BYTES`, and `UPLOAD_MAX_PIXELS`. Limits are validated on startup. PHP's own `upload_max_filesize` and `post_max_size` can impose lower upload limits. `APP_URL`, when specified, must be a root origin such as `http://localhost:8000`; the site's existing absolute asset links require a web root or virtual host rather than a subfolder deployment.
+
+If a hosting account does not provide a terminal, import `database/schema.sql` in phpMyAdmin and complete the administrator setup. Default content is available immediately and is persisted when edited. Existing JSON migration requires the CLI installer; back up the JSON files before switching an existing installation.
+
+Database errors return HTTP 503; the site does not silently fall back to file storage. Back up the MySQL database and `app/uploads/` together. Old JSON files can be archived outside the web root after verifying the migration.
+
+## Website dashboard
+
+Sign in at `/login` and open the dashboard at `/admin.php` to manage products, services, brands, service areas, AMC plans, testimonials and the homepage hero.
+
+- View published products with real product, category and photo counts.
+- Search, filter by category, sort by name and browse the product list.
+- Add a product with a name, category, cover photo and optional price. Leaving the price empty displays “Request price”.
+- Upload a cover and gallery photos directly in the product form, with immediate browser previews. JPG, PNG and WebP are supported; limits come from `.env` and PHP's own upload configuration.
+- Edit descriptions, capacity, badges, warranty, features and custom specifications. Product URLs are generated automatically unless supplied.
+- Replace cover photos, keep or remove existing gallery photos, and delete products through a confirmation dialog.
+- Open the corresponding public product page directly from the dashboard.
+
+Saved products appear on the website immediately. The broad website configuration menus remain removed. A focused Homepage hero editor is available alongside Products. Existing website content remains intact in MySQL.
+
+Administrator sessions use a separate HttpOnly, SameSite cookie. Sign-in rotates the session ID and CSRF token; sign-out destroys the session. Saves and deletions require authentication and valid CSRF tokens. Catalog versions prevent stale edits from overwriting changes made in another window. Existing image files are retained when a product is deleted because other products may use them.
+
+## Homepage hero editor
+
+Open `/admin.php?section=hero`, or choose **Homepage hero** in the dashboard sidebar.
+
+- Edit the badge, small heading, main heading, highlighted heading, description and trust highlights.
+- Change both button labels and destinations, or hide either button.
+- Upload, remove and reorder background images. Configure autoplay, slide timing, navigation dots and desktop/mobile image position. Remove all images to use a solid background.
+- Set text, accent, button, background and overlay colours; adjust overlay darkness.
+- Choose heading font and case, desktop/mobile heading sizes, content alignment, minimum section heights and text width.
+- Edit customer rating, star count, proof caption and avatar initials; hide customer proof when not needed.
+- Add, remove and reorder up to eight statistics, with editable values, labels and icons.
+- Show or hide the complete hero section.
+
+The live desktop/mobile preview updates as you type. Preview changes are local to the editor until **Save hero** is clicked. Preview buttons cannot navigate away, and preview access requires administrator authentication. Saves check for changes made in another window and preserve the product catalog and other website content. Background uploads use the same secure validation as product photos. Existing image files are retained when removed from the hero because other content may use them.
+
+## Services editor
+
+Choose **Services** in the sidebar to add, edit, reorder or delete service cards. Edit the name, price label, description, highlights, image and booking button for each service. **Section headings** controls the shared card section and the introduction at the top of the Services page. Changes apply to the cards on both the homepage and the Services page.
+
+## Brands editor
+
+Choose **Brands** in the sidebar to edit the headings, introduction, card subtitle and disclaimer for the homepage section. Enter one brand per line in the order it should appear. The first six are featured on the homepage, and the Products page uses the full list.
+
+## Service areas editor
+
+Choose **Service areas** to edit the badge, headings, introduction and coverage list shown on the homepage and Portfolio page. Add one location per line in display order. The footer and service-area directory use the same list. Renaming a location can change its page link.
+
+## AMC Plans editor
+
+Choose **AMC Plans** to add, edit, reorder or remove maintenance plans. Each card has editable pricing, billing period, included features, featured status and booking options. Open **Section text and defaults** to update the headings, introduction, badge text, default booking button text and footnote shared by the homepage and Services page.
+
+## Testimonials editor
+
+Choose **Testimonials** to add, edit, reorder or delete customer reviews. Enter the customer’s words, location and optional date and rating. Enable the Google badge for reviews sourced from Google. **Section and page text** controls the review headings, introduction and summary badge, as well as the introduction at the top of the Testimonials page.
+
+## Deploy and preview
+
+Run `php database/install.php` on existing installations to add the contact inbox table. Once installed, submissions from the homepage and Contact page appear under **Contact enquiries** in the admin dashboard.
+
+Deploy this repository directly to the web root (for example, Hostinger `public_html/`). Keep `.htaccess` files in place: they protect application, database and test files and route uploaded assets. On Apache, `/sitemap.xml` and `/robots.txt` are generated dynamically; the sitemap reflects current products and service areas.
+
+For a local preview after database setup:
+
+```sh
 php -S 127.0.0.1:8000
 ```
+
+The PHP development server supports page directory routes such as `/products/`. Apache rewrite rules are not applied by this server; use `/sitemap.php` and `/robots.php` when previewing locally.
+
+## Integration verification
+
+Run `php tests/environment.php` to check dotenv parsing and configuration wiring without changing database contents. Run `php tests/auth-session.php` to verify session rotation, expiry, account-change invalidation and logout without changing the administrator account.
+
+Use a separate database whose name ends in `_test`. Configure both the local server and the test process with the same `DB_*` values, including `DB_SETUP_KEY`. Install the tables and start the server on `127.0.0.1:8088`, then run:
+
+```sh
+php database/install.php
+php tests/integration.php
+```
+
+Set `CMS_TEST_URL` if the test server uses a different address. The checks exercise authentication, product uploads and editing, custom specifications, duplicate URLs, CSRF and stale-save protection, empty catalogs, hero content and appearance, hero uploads and visibility, safe button URLs, preview access and preservation of unrelated website content. The suite temporarily replaces content and the admin account in the dedicated test database, restoring them afterward; never point it at a production server.

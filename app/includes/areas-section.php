@@ -1,10 +1,10 @@
 <?php
-$areaList = array_values(array_filter(array_map('strval', $areas ?? [])));
+$areaList = array_values(array_filter($areas, static fn(string $name): bool => $name !== ''));
 ?>
 <section class="areas-section section" id="areas" data-areas-section>
   <div class="areas-backdrop" aria-hidden="true">
     <div class="areas-fort-layer">
-      <img src="/assets/images/jhansi-fort-dark.jpg" alt="" loading="lazy">
+      <img src="<?= e(cms_text('areas-section', 'url_c9d8f8443aad')) ?>" alt="" loading="lazy">
     </div>
 
     <svg class="areas-city-map" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice">
@@ -118,20 +118,20 @@ $areaList = array_values(array_filter(array_map('strval', $areas ?? [])));
 
   <div class="container areas-container">
     <div class="areas-heading">
-      <div class="areas-eyebrow-wrap">
+      <?php if($settings['areas_eyebrow']!==''): ?><div class="areas-eyebrow-wrap">
         <span class="eyebrow-line" aria-hidden="true"></span>
         <span class="areas-eyebrow-pill">
           <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.7-6-10.5a6 6 0 1 1 12 0C18 15.3 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/></svg>
           <?= e($settings['areas_eyebrow']) ?>
         </span>
         <span class="eyebrow-line" aria-hidden="true"></span>
-      </div>
-      <h2><?= e($settings['areas_title']) ?> <em><?= e($settings['areas_accent']) ?></em></h2>
-      <p><?= e($settings['areas_intro']) ?></p>
+      </div><?php endif ?>
+      <h2><?= e($settings['areas_title']) ?><?php if($settings['areas_accent']!==''): ?> <em><?= e($settings['areas_accent']) ?></em><?php endif ?></h2>
+      <?php if($settings['areas_intro']!==''): ?><p><?= e($settings['areas_intro']) ?></p><?php endif ?>
     </div>
 
     <?php if ($areaList): ?>
-      <div class="area-chips" role="list" aria-label="Service areas in Jhansi">
+      <div class="area-chips" role="list" aria-label="<?= e(cms_text('areas-section', 'aria-label_61ae6d008f1b')) ?>">
         <?php foreach ($areaList as $i => $area): ?>
           <a class="area-chip"
             role="listitem"
@@ -141,7 +141,7 @@ $areaList = array_values(array_filter(array_map('strval', $areas ?? [])));
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.7-6-10.5a6 6 0 1 1 12 0C18 15.3 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2" fill="currentColor"/></svg>
             </span>
             <span class="area-chip-name"><?= e($area) ?></span>
-            <span class="area-chip-arrow" aria-hidden="true">&rarr;</span>
+            <span class="area-chip-arrow" aria-hidden="true"><?= e(cms_text('areas-section', 'text_161660030aa6')) ?></span>
           </a>
         <?php endforeach ?>
       </div>
