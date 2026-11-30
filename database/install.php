@@ -4,7 +4,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__).'/app/helpers/database.php';
 try {
     foreach (explode(';', (string)file_get_contents(__DIR__.'/schema.sql')) as $sql) {
-        if (trim($sql) !== '') db()->exec($sql);
+        $stmt = trim($sql);
+        if ($stmt !== '' && !preg_match('/^INSERT\s/i', $stmt)) db()->exec($stmt);
     }
     // Upgrade existing password-only installations without replacing their account.
     if (!db()->query("SHOW COLUMNS FROM site_admins LIKE 'email'")->fetch()) {
