@@ -1,5 +1,21 @@
 (() => {
   'use strict';
+  const navToggle = document.querySelector('.admin-nav-toggle');
+  if (navToggle) {
+    const sidebar = navToggle.closest('.sidebar');
+    sidebar.setAttribute('data-nav-ready', '');
+    const setMenu = open => {
+      sidebar.toggleAttribute('data-nav-open', open);
+      navToggle.setAttribute('aria-expanded', String(open));
+    };
+    navToggle.addEventListener('click', () => setMenu(!sidebar.hasAttribute('data-nav-open')));
+    sidebar.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && sidebar.hasAttribute('data-nav-open')) {
+        setMenu(false);
+        navToggle.focus();
+      }
+    });
+  }
   const passwordToggle = document.querySelector('.password-toggle');
   passwordToggle?.addEventListener('click', () => {
     const input = document.querySelector('#login-password');
@@ -22,7 +38,7 @@
     function render(reset = false) {
       if (reset) page = 1;
       const query = search.value.toLocaleLowerCase().trim();
-      const filtered = rows.filter(row => (!query || row.dataset.search.includes(query)) && (!category.value || row.dataset.category === category.value));
+      const filtered = rows.filter(row => (!query || row.dataset.search.toLocaleLowerCase().includes(query)) && (!category.value || row.dataset.category === category.value));
       if (sort.value !== 'default') filtered.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name) * (sort.value === 'za' ? -1 : 1));
       const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
       page = Math.min(page, pages);
@@ -73,25 +89,43 @@
   form.addEventListener('submit', () => { dirty = false; const button = form.querySelector('[type="submit"]'); button.disabled = true; button.textContent = 'Saving…'; });
   const cover = document.querySelector('#cover-input');
   const zone = document.querySelector('#cover-zone');
+  const coverPreview = document.querySelector('#cover-preview');
+  const originalCover = coverPreview.getAttribute('src');
+  const coverHint = document.querySelector('#cover-filename');
+  const originalHint = coverHint.textContent;
   cover.addEventListener('change', () => {
     const file = cover.files[0];
-    if (!file) return;
     if (coverUrl) URL.revokeObjectURL(coverUrl);
-    coverUrl = URL.createObjectURL(file);
-    const preview = document.querySelector('#cover-preview');
-    preview.src = coverUrl;
-    preview.hidden = false;
-    zone.querySelector('.upload-prompt').hidden = true;
-    document.querySelector('#cover-filename').textContent = file.name;
+    coverUrl = file ? URL.createObjectURL(file) : undefined;
+    const source = coverUrl || originalCover;
+    if (source) coverPreview.src = source;
+    else coverPreview.removeAttribute('src');
+    coverPreview.hidden = !source;
+    zone.querySelector('.upload-prompt').hidden = Boolean(source);
+    coverHint.textContent = file ? file.name : originalHint;
   });
   ['dragenter', 'dragover'].forEach(name => zone.addEventListener(name, () => zone.classList.add('dragover')));
   ['dragleave', 'drop'].forEach(name => zone.addEventListener(name, () => zone.classList.remove('dragover')));
-  document.querySelector('#gallery-input')?.addEventListener('change', event => {
+  const gallery = document.querySelector('#gallery-input');
+  if (!gallery) return;
+  const galleryLimit = Number(form.dataset.galleryLimit);
+  const galleryCount = document.querySelector('#gallery-count');
+  function updateGallery() {
+    const kept = form.querySelectorAll('[name="keep_images[]"]:checked').length;
+    const selected = gallery.files.length;
+    const available = galleryLimit - kept;
+    const invalid = selected > available;
+    const message = invalid
+      ? 'Keep or select up to ' + galleryLimit + ' gallery photos in total.'
+      : (kept + selected) + ' of ' + galleryLimit + ' gallery photo slots in use.';
+    galleryCount.textContent = message;
+    galleryCount.classList.toggle('is-invalid', invalid);
+    gallery.setCustomValidity(invalid ? message : '');
     galleryUrls.forEach(url => URL.revokeObjectURL(url));
     galleryUrls = [];
     const previews = document.querySelector('#gallery-previews');
     previews.replaceChildren();
-    for (const file of event.target.files) {
+    for (const file of [...gallery.files].slice(0, Math.max(available, 0))) {
       const image = document.createElement('img');
       const url = URL.createObjectURL(file);
       galleryUrls.push(url);
@@ -99,5 +133,8 @@
       image.alt = file.name;
       previews.append(image);
     }
-  });
+  }
+  gallery.addEventListener('change', updateGallery);
+  form.querySelectorAll('[name="keep_images[]"]').forEach(box => box.addEventListener('change', updateGallery));
+  updateGallery();
 })();

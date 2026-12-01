@@ -30,7 +30,7 @@ ErrorDocument 404 /404.php
  RewriteRule ^service-area/([a-z0-9-]+)/?$ service-area.php?area=$1 [L,QSA,NC]
 </IfModule>
 
-<FilesMatch "^(\.env.*|\.git.*|\.htaccess|README\.md|composer\.(json|lock))$">
+<FilesMatch "^(\.env.*|\.git.*|\.htaccess|\.user\.ini|README\.md|composer\.(json|lock))$">
  <IfModule mod_authz_core.c>
   Require all denied
  </IfModule>

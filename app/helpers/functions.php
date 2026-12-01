@@ -1,4 +1,7 @@
 <?php
+const PRODUCT_LIMIT = 100;
+const PRODUCT_IMAGE_LIMIT = 3;
+
 function e(string $value): string { return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function wa(string $message = ''): string { global $settings; $number=preg_replace('/\D+/', '', (string)($settings['whatsapp'] ?? '917376098599')); return $number!=='' ? 'https://wa.me/' . $number . ($message !== '' ? '?text=' . rawurlencode($message) : '') : site_phone_url(); }
 function site_phone(): string { global $settings; return (string)($settings['phone'] ?? '+917376098599'); }
@@ -62,7 +65,7 @@ function product_images(array $product): array {
   }
  }
  if(!$list) $list[]='hero-kitchen-1.jpg';
- return $list;
+ return array_slice($list, 0, PRODUCT_IMAGE_LIMIT);
 }
 
 /** Parse Key: Value lines into an associative specification map. */

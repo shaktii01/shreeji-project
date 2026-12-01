@@ -1,11 +1,23 @@
 # Shree Ji Enterprises website
 
-PHP 8.1+ website with administrator sign-in at `/login` and a MySQL-backed dashboard at `/admin.php`. Signed-out dashboard visitors are redirected to `/login`; successful sign-in opens the dashboard, and sign-out returns to `/login`. Requires PDO MySQL, fileinfo, sessions, and writable `app/uploads/`. Apache with `mod_rewrite` is recommended for deployment.
+PHP 8.2+ website with administrator sign-in at `/login` and a MySQL-backed dashboard at `/admin.php`. Use PHP 8.3 on Hostinger. The application uses PDO MySQL, fileinfo and sessions. Excel import uses the bundled Composer dependencies and PHP's zip, XML, mbstring, iconv and GD extensions.
+
+## Deploy to Hostinger
+
+1. In hPanel, open the destination PHP/HTML website and select PHP 8.3 in **PHP Configuration**. Enable `pdo_mysql`, `fileinfo`, `zip`, `mbstring`, `iconv`, `gd`, `dom`, `simplexml`, `xml`, `xmlreader` and `xmlwriter` where applicable.
+2. Upload the Hostinger ZIP through File Manager and extract it inside `public_html`. `index.php`, `.htaccess`, `.user.ini`, `app/`, `assets/`, `database/` and `vendor/` should be directly in `public_html`. The release ZIP includes `vendor/`, so Composer is already taken care of. Make sure `app/uploads/` is writable by the hosting account.
+3. Create a MySQL database and user in hPanel. In phpMyAdmin, select the new database and import `database/schema.sql` from the unzipped package. It creates the tables and loads the starter website catalog.
+4. In `public_html`, duplicate `.env.example` as `.env`. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` from hPanel. Copy the full database and user names, including any account prefix. Set `DB_SETUP_KEY` to a private random value from your password manager and keep `APP_DEBUG=false`.
+5. Open `https://your-domain/login`, enter your setup key and create your administrator account. Open the homepage and `/products/`, then sign into `/admin.php` to verify the catalog. You can clear `DB_SETUP_KEY` once the admin account is created.
+
+The package includes upload settings for a spreadsheet up to 4 MB and a photo ZIP up to 48 MB. If the host enforces smaller limits, use hPanel to set `upload_max_filesize` to at least `48M` and `post_max_size` to at least `54M`, or upload smaller batches.
+
+Official hPanel instructions are available for [uploading a PHP website](https://www.hostinger.com/support/1583289-how-to-manually-transfer-a-website-from-another-provider-to-hostinger/), [importing the database](https://www.hostinger.com/support/1864324-how-to-upload-and-set-up-your-database-at-hostinger/) and [setting PHP options](https://www.hostinger.com/support/4667515-how-to-manage-php-extensions-and-options-in-hostinger/).
 
 ## Configure MySQL
 
 1. Create a MySQL database and a database user with access to it. Use `utf8mb4`.
-2. Copy `.env.example` to `.env`. Enter `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. Set `DB_SETUP_KEY` to a long, random private value. For this local XAMPP installation, `.env` is already configured for database `shreeji`, user `root`, and an empty password. The local file is ignored by Git and protected from HTTP access.
+2. Copy `.env.example` to `.env`. Enter `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. Set `DB_SETUP_KEY` to a long, random private value. The local file is ignored by Git and protected from HTTP access. If working from source, run `composer install` for Excel import.
 3. From the repository root, run:
 
    ```sh
@@ -32,10 +44,12 @@ Sign in at `/login` and open the dashboard at `/admin.php` to manage products, s
 - View published products with real product, category and photo counts.
 - Search, filter by category, sort by name and browse the product list.
 - Add a product with a name, category, cover photo and optional price. Leaving the price empty displays “Request price”.
-- Upload a cover and gallery photos directly in the product form, with immediate browser previews. JPG, PNG and WebP are supported; limits come from `.env` and PHP's own upload configuration.
+- Publish up to 100 products. Each product requires one cover photo and supports up to two additional photos. The product form previews JPG, PNG and WebP uploads.
 - Edit descriptions, capacity, badges, warranty, features and custom specifications. Product URLs are generated automatically unless supplied.
 - Replace cover photos, keep or remove existing gallery photos, and delete products through a confirmation dialog.
 - Open the corresponding public product page directly from the dashboard.
+
+Choose **Bulk import** to download the template and add multiple products using CSV, XLSX or XLS. The first sheet must have one header row and one row per product. Fill in `name`, `category` and `image_1`, with `image_2` and `image_3` available for extra photos. Upload a ZIP containing the exact photo filenames from the sheet. Existing website images may also be referenced by filename. Enter plain values in Excel and use separate lines for features and for specifications in `Label: Value` format. The importer identifies errors by row and publishes the batch only after all rows pass validation and the catalog has enough slots.
 
 Saved products appear on the website immediately. The broad website configuration menus remain removed. A focused Homepage hero editor is available alongside Products. Existing website content remains intact in MySQL.
 
@@ -101,4 +115,4 @@ php database/install.php
 php tests/integration.php
 ```
 
-Set `CMS_TEST_URL` if the test server uses a different address. The checks exercise authentication, product uploads and editing, custom specifications, duplicate URLs, CSRF and stale-save protection, empty catalogs, hero content and appearance, hero uploads and visibility, safe button URLs, preview access and preservation of unrelated website content. The suite temporarily replaces content and the admin account in the dedicated test database, restoring them afterward; never point it at a production server.
+Set `CMS_TEST_URL` if the test server uses a different address. The checks exercise authentication, product limits, CSV and Excel imports, image uploads, duplicate URLs, CSRF, concurrent edits, website editors and contact enquiries. The suite temporarily replaces content and the admin account in the dedicated test database and restores them afterward. Run it only against the test database.
