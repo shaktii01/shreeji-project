@@ -87,7 +87,7 @@ if($postedAction==='save_amc_section') {
             <?php foreach(AMC_SECTION_FIELDS as $key=>$label): ?>
                 <?php product_input($key,$label,$sectionDraft,'',$key==='amc_title',in_array($key,['amc_intro','amc_footnote'],true)); ?>
             <?php endforeach ?>
-            <button type="submit" class="btn primary"><?= dash_icon('check') ?> Save section text</button>
+            <div class="panel-actions"><button type="submit" class="btn primary"><?= dash_icon('check') ?> Save section text</button></div>
         </form>
     </details>
 <?php endif ?>

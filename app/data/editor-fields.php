@@ -4,7 +4,7 @@ return array (
   array (
     'url_856a1258200b' => '#free-demo',
     'url_72a4597c9923' => '#services',
-    'text_a4ab7c2fff2e' => 'Our services ↓',
+    'text_a4ab7c2fff2e' => 'Explore services',
     'text_8de0b3c47f11' => 'S',
     'text_6da43b944e49' => 'J',
     'text_a9f51566bd67' => 'E',

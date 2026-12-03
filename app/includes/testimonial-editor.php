@@ -98,7 +98,7 @@ $fromGoogle=(bool)($reviewDraft['from_google']??($originalReview!==null));
                     </fieldset>
                 <?php endforeach ?>
             </div>
-            <button type="submit" class="btn primary"><?= dash_icon('check') ?> Save section text</button>
+            <div class="panel-actions"><button type="submit" class="btn primary"><?= dash_icon('check') ?> Save section text</button></div>
         </form>
     </details>
 <?php endif ?>

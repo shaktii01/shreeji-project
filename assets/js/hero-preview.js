@@ -5,14 +5,13 @@
   const node = (tag, text) => { const result = document.createElement(tag); if (text !== undefined) result.textContent = text; return result; };
   const list = value => Array.isArray(value) ? value : [];
   const choice = (value, allowed, fallback) => allowed.includes(value) ? value : fallback;
-  const safeLink = value => typeof value === 'string' && /^(https?:\/\/|tel:|mailto:|\/(?!\/)|#)/i.test(value) ? value : '#';
   function update(hero) {
     root.querySelectorAll('[data-hero-text]').forEach(item => { item.textContent = String(hero[item.dataset.heroText] ?? ''); });
     for (const key of ['kicker', 'description']) root.querySelector(`[data-hero-text="${key}"]`).hidden = !hero[key];
     root.querySelector('.hero-title-second').hidden = !hero.accent;
     root.querySelector('.hero-ctas').hidden = !hero.show_primary && !hero.show_secondary;
     root.querySelectorAll('[data-hero-show]').forEach(item => { item.hidden = !hero[item.dataset.heroShow]; });
-    root.querySelectorAll('[data-hero-button]').forEach(item => { const key = item.dataset.heroButton; item.hidden = !hero[`show_${key}`]; item.href = safeLink(hero[`${key}_url`]); });
+    root.querySelectorAll('[data-hero-button]').forEach(item => { item.hidden = !hero[`show_${item.dataset.heroButton}`]; });
     const trust = root.querySelector('.hero-trust'); trust.replaceChildren(...list(hero.trust).slice(0, 10).map(text => node('span', `✓ ${text}`)));
     trust.hidden = !trust.childElementCount;
     const avatars = root.querySelector('.avatar-stack'); avatars.replaceChildren(...list(hero.avatars).slice(0, 5).map(text => node('span', text)));

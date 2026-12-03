@@ -99,7 +99,7 @@ if($postedAction==='save_service_headings') {
                     </fieldset>
                 <?php endforeach ?>
             </div>
-            <button type="submit" class="btn primary"><?= dash_icon('check') ?> Save headings</button>
+            <div class="panel-actions"><button type="submit" class="btn primary"><?= dash_icon('check') ?> Save headings</button></div>
         </form>
     </details>
 <?php endif ?>

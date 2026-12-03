@@ -6,7 +6,7 @@ require_once dirname(__DIR__).'/helpers/cms.php';
 function default_content(): array {
  return cms_defaults() + [
   'settings'=>[
-   'booking_message'=>"Hello, I would like to book {service}.\nName: {name}\nPhone: {phone}\nDetails: {message}",'booking_fallback'=>'Please contact me to confirm a convenient time.','city'=>'Jhansi','region'=>'Uttar Pradesh','postal_code'=>'284003','country'=>'IN','structured_hours'=>'Mo-Su 09:00-20:00','site_name'=>'Shree Ji Enterprises','phone'=>'+917376098599','whatsapp'=>'917376098599','email'=>'','address'=>'Kamal Singh Colony, Khati Baba, Jhansi, Uttar Pradesh 284003','hours'=>'Every day, 9:00 AM – 8:00 PM','experience'=>'Since 2009','rating'=>'4.9 / 5','service_charge'=>'From ₹250','metric_label'=>'Products Available','meta_description'=>'RO repair, installation, AMC and water purifier sales in Jhansi. Trusted local service by Shree Ji Enterprises.','footer_note'=>'Serving Jhansi and Bundelkhand with care.','hero_badge'=>'Pure water · Healthy life · Jhansi','hero_kicker'=>'Jhansi Most Trusted Water Purifier Destination','hero_title'=>'Your trusted water purifier','hero_accent'=>'store in Jhansi.','hero_description'=>'Explore trusted water purifiers, genuine spare parts and dependable doorstep service for your home or business.','hero_cta'=>'Book a free demo','hero_phone_label'=>'SERVICE HELPLINE','hero_trust'=>['Genuine parts','RO & water solutions','Expert Service'],
+   'booking_message'=>"Hello, I would like to book {service}.\nName: {name}\nPhone: {phone}\nDetails: {message}",'booking_fallback'=>'Please contact me to confirm a convenient time.','city'=>'Jhansi','region'=>'Uttar Pradesh','postal_code'=>'284003','country'=>'IN','structured_hours'=>'Mo-Su 09:00-20:00','site_name'=>'Shree Ji Enterprises','phone'=>'+917376098599','whatsapp'=>'917376098599','email'=>'','address'=>'Kamal Singh Colony, Khati Baba, Jhansi, Uttar Pradesh 284003','hours'=>'Every day, 9:00 AM – 8:00 PM','experience'=>'Since 2009','rating'=>'4.9 / 5','service_charge'=>'From ₹250','metric_label'=>'Products Available','meta_description'=>'RO repair, installation, AMC and water purifier sales in Jhansi. Trusted local service by Shree Ji Enterprises.','footer_note'=>'Serving Jhansi and Bundelkhand with care.','hero_badge'=>'Serving Jhansi','hero_kicker'=>'','hero_title'=>'Water Purifiers','hero_accent'=>'& RO Services','hero_description'=>'Sales, installation, repairs, and maintenance for homes and businesses.','hero_cta'=>'Book a free demo','hero_phone_label'=>'SERVICE HELPLINE','hero_trust'=>['Genuine parts','RO & water solutions','Expert Service'],
    'page_services_eyebrow'=>'Services','page_services_title'=>'Water purifier care,','page_services_accent'=>'all in one place.','page_services_intro'=>'Installation, repair, maintenance and reliable support for homes and businesses across Jhansi.',
    'page_products_eyebrow'=>'Products & spares','page_products_title'=>'Find a better fit for','page_products_accent'=>'your water.','page_products_intro'=>'Explore dependable purifiers, genuine spares and water solutions. Ask us for a recommendation that suits your home.',
    'page_portfolio_eyebrow'=>'Our portfolio','page_portfolio_title'=>'The work behind','page_portfolio_accent'=>'every clear glass.','page_portfolio_intro'=>'Every installation and service visit deserves careful work. Explore a few moments from our team around Jhansi.',
@@ -48,7 +48,7 @@ function default_content(): array {
     'capacity'=>'8L storage',
     'price'=>'Request price',
     'image'=>'hero-kitchen-1.jpg',
-    'images'=>['hero-kitchen-1.jpg','pureit-ultima-rock.jpg','hero-kitchen-2.jpg','hero-kitchen-3.jpg'],
+    'images'=>['pureit-ultima-rock.jpg','hero-kitchen-2.jpg'],
     'warranty'=>'1 Year Warranty + Local Jhansi Service',
     'ideal_for'=>'Families of 3–6 members (Borewell & municipal water)',
     'summary'=>'Multi-stage RO + UV + UF purification with an 8-litre food-grade tank, designed for high-TDS borewell and tanker water.',
@@ -78,7 +78,7 @@ function default_content(): array {
     'capacity'=>'12L storage',
     'price'=>'Request price',
     'image'=>'hero-kitchen-2.jpg',
-    'images'=>['hero-kitchen-2.jpg','hero-kitchen-1.jpg','pureit-ultima-rock.jpg','hero-kitchen-3.jpg'],
+    'images'=>['hero-kitchen-1.jpg','pureit-ultima-rock.jpg'],
     'warranty'=>'1 Year Warranty + Alkaline Cartridge Care',
     'ideal_for'=>'Health-conscious households seeking balanced pH water',
     'summary'=>'Alkaline RO + UV purification that balances pH levels and enriches water with essential minerals like calcium and magnesium.',
@@ -108,7 +108,7 @@ function default_content(): array {
     'capacity'=>'6L storage',
     'price'=>'Request price',
     'image'=>'hero-kitchen-3.jpg',
-    'images'=>['hero-kitchen-3.jpg','hero-kitchen-1.jpg','pureit-ultima-rock.jpg','hero-kitchen-2.jpg'],
+    'images'=>['hero-kitchen-1.jpg','pureit-ultima-rock.jpg'],
     'warranty'=>'Brand Warranty + Local Installation Support',
     'ideal_for'=>'Compact kitchens & nuclear families',
     'summary'=>'Compact, dependable RO + UV purifier with Taste Adjuster for sweet-tasting water across varied water sources.',
@@ -138,7 +138,7 @@ function default_content(): array {
     'capacity'=>'25 LPH',
     'price'=>'Request price',
     'image'=>'hero-kitchen-1.jpg',
-    'images'=>['hero-kitchen-1.jpg','hero-kitchen-3.jpg','hero-kitchen-2.jpg'],
+    'images'=>['hero-kitchen-3.jpg','hero-kitchen-2.jpg'],
     'warranty'=>'1 Year Plant Warranty + Commercial AMC',
     'ideal_for'=>'Offices, clinics, schools, cafes & coaching centres',
     'summary'=>'Heavy-duty 25 litres/hour commercial RO system built for continuous purified water output in workplaces and shops.',
@@ -168,7 +168,7 @@ function default_content(): array {
     'capacity'=>'Home & business',
     'price'=>'Request price',
     'image'=>'hero-kitchen-2.jpg',
-    'images'=>['hero-kitchen-2.jpg','pureit-ultima-rock.jpg','hero-kitchen-1.jpg'],
+    'images'=>['pureit-ultima-rock.jpg','hero-kitchen-1.jpg'],
     'warranty'=>'1 Year Resin & Valve Support',
     'ideal_for'=>'Whole-house bathrooms, geysers, washing machines & borewell lines',
     'summary'=>'Ion-exchange water softener that removes hard calcium & magnesium scaling to protect skin, hair, pipes and appliances.',
@@ -198,7 +198,7 @@ function default_content(): array {
     'capacity'=>'Commercial',
     'price'=>'Request price',
     'image'=>'hero-kitchen-3.jpg',
-    'images'=>['hero-kitchen-3.jpg','hero-kitchen-1.jpg','hero-kitchen-2.jpg'],
+    'images'=>['hero-kitchen-1.jpg','hero-kitchen-2.jpg'],
     'warranty'=>'Genuine Spare Assurance + Installation Check',
     'ideal_for'=>'250–1000 LPH Commercial RO plants & industrial systems',
     'summary'=>'High-rejection 4040 brackish water RO membrane element for commercial RO plants requiring consistent TDS reduction.',
@@ -237,6 +237,7 @@ function default_content(): array {
   ],
   'faqs'=>[['question'=>'How much does an RO service visit cost in Jhansi?','answer'=>'Standard inspection and visit charges start at ₹250. If a part or filter needs replacement, we share a clear quote before any work.'],['question'=>'Do you install a purifier I bought online?','answer'=>'Yes. We install new purifiers from online or local stores for most major brands. Standard installation starts at ₹350.'],['question'=>'How often should RO filters be replaced?','answer'=>'Filter timing depends on water quality and usage; a TDS check helps determine it.'],['question'=>'Which water purifier brands do you service?','answer'=>'We service Kent, Aquaguard, Pureit, Havells, Livpure, AO Smith, Blue Star and other popular brands.'],['question'=>'Do you provide commercial RO plants?','answer'=>'Yes. We help businesses choose, install and maintain commercial RO systems suited to their capacity needs.']],
   'areas'=>['Civil Lines','Sipri Bazar','Nagra','Sadar Bazar','Cantt Area','Medical College Road','Bundelkhand University','Gwalior Road','Kanpur Road','Shivaji Nagar','Premnagar','Babina']
+  ,'product_categories'=>[]
  ];
 }
 /** Merge objects with defaults while preserving intentionally empty and reordered lists. */

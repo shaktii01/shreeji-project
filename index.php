@@ -16,19 +16,20 @@ if($heroPreview) {
  admin_session_start($isHttps);
  $previewAccount=db()->query('SELECT email,password_hash FROM site_admins WHERE id=1')->fetch();
  if(!admin_session_authenticated($previewAccount?:null)) { http_response_code(403); exit('Sign in to preview your hero.'); }
+ session_write_close();
+ header("Content-Security-Policy: frame-ancestors 'self'; form-action 'none'");
  header('Cache-Control: no-store'); header('X-Frame-Options: SAMEORIGIN'); header('X-Robots-Tag: noindex, nofollow');
- $pageKey='home'; $extraHeadHtml='<link rel="stylesheet" href="/assets/css/hero-custom.css">';
+ $pageKey='home'; $extraHeadHtml='<link rel="stylesheet" href="/assets/css/hero-custom.css?v='.filemtime(__DIR__.'/assets/css/hero-custom.css').'">';
  require __DIR__.'/app/includes/head.php';
  require __DIR__.'/app/includes/hero-section.php';
- echo '<script>document.body.classList.add("hero-preview-body");</script><script src="/assets/js/main.js" defer></script><script src="/assets/js/hero-preview.js" defer></script></body></html>';
+ echo '<script>document.body.classList.add("hero-preview-body");</script><script src="/assets/js/main.js?v='.filemtime(__DIR__.'/assets/js/main.js').'" defer></script><script src="/assets/js/hero-preview.js?v='.filemtime(__DIR__.'/assets/js/hero-preview.js').'" defer></script></body></html>';
  exit;
 }
 $heroPhoneDisplay=preg_replace('/^(\+91)(\d{5})(\d{5})$/','$1 $2 $3',site_phone()) ?: site_phone();
-$brandFeatureServices=[]; foreach(['/repair/i','/filter|membrane/i','/maintenance|amc/i'] as $servicePattern) { foreach($services as $service) if(preg_match($servicePattern,(string)($service['title']??''))) { $brandFeatureServices[]=$service; break; } } if(count($brandFeatureServices)<3) $brandFeatureServices=array_slice($services,0,3);
 $pageKey='home'; $pageTitles=['home'=>cms_text('home', 'text_c067c6a15fbd'),'services'=>cms_text('home', 'text_e11543770929'),'products'=>cms_text('home', 'text_d06a7104e67f'),'portfolio'=>cms_text('home', 'text_23edc164e2de'),'testimonials'=>cms_text('home', 'text_12ba87ff3ac5'),'contact'=>cms_text('home', 'text_6975275cae6b')];
 require_once __DIR__.'/app/helpers/contact-form.php';
 $contactForm=contact_form_state($pageKey,$isHttps);
-$extraHeadHtml='<link rel="stylesheet" href="/assets/css/hero-custom.css">';
+$extraHeadHtml='<link rel="stylesheet" href="/assets/css/hero-custom.css?v='.filemtime(__DIR__.'/assets/css/hero-custom.css').'">';
 require __DIR__.'/app/includes/head.php'; require __DIR__.'/app/includes/header.php';
 function heading(string $eyebrow,string $title,string $accent,string $desc): void { ?><div class="section-heading"><span class="eyebrow"><?= e($eyebrow) ?></span><h2><?= e($title) ?> <em><?= e($accent) ?></em></h2><span class="heading-mark"></span><p><?= e($desc) ?></p></div><?php }
 ?>

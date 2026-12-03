@@ -38,7 +38,7 @@ $isNavActive = static fn(string $key): bool => $currentPage === $key || ($curren
   <nav class="mobile-nav" id="mobile-nav" aria-label="<?= e(cms_text('header', 'aria-label_806f228ffbd4')) ?>" hidden>
     <div class="mobile-nav-head">
       <span class="mobile-nav-eyebrow"><span class="live-dot"></span> <?= e(cms_text('header', 'text_3db65f8c2a7d')) ?></span>
-      <a class="mobile-nav-admin" href="<?= e(cms_text('header', 'url_06734ee7382e')) ?>"><?= e(cms_text('header', 'text_bd03e7b5a9ec')) ?></a>
+      <span class="mobile-nav-hint">Choose a section</span>
     </div>
     <div class="mobile-nav-links">
       <?php foreach ($primaryNav as $item): ?>

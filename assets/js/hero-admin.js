@@ -5,8 +5,11 @@
   const initial = JSON.parse(document.querySelector('#hero-editor-state').textContent);
   const frame = document.querySelector('#hero-preview');
   const stage = document.querySelector('#hero-preview-stage');
+  const previewPanel = document.querySelector('#hero-preview-panel');
   const stats = document.querySelector('#hero-stats-list');
   let dirty = false, timer, width = 1440, newImages = [], measuredHeight = 0;
+  const stackedLayout = window.matchMedia('(max-width: 900px)');
+  if (stackedLayout.matches) previewPanel.open = false;
   const booleans = ['enabled', 'show_badge', 'show_primary', 'show_secondary', 'show_proof', 'show_stats', 'show_indicators', 'autoplay'];
   const numbers = ['stars', 'interval', 'overlay_opacity', 'title_size', 'mobile_title_size', 'height', 'mobile_height', 'copy_width'];
   const renumber = () => stats.querySelectorAll('.hero-stat-row').forEach((row, i) => row.querySelectorAll('[data-stat-field]').forEach(input => { input.name = `stats[${i}][${input.dataset.statField}]`; }));
@@ -22,12 +25,15 @@
     return result;
   }
   function resize(state = value()) {
-    const scale = stage.clientWidth / width;
-    const height = Math.max(measuredHeight, width === 390 ? state.mobile_height : state.height);
+    if (!stage.clientWidth) return;
+    const height = Math.max(400, measuredHeight, width === 390 ? state.mobile_height : state.height);
+    const availableHeight = stackedLayout.matches ? height : Math.max(240, window.innerHeight - 225);
+    const scale = Math.min(1, stage.clientWidth / width, availableHeight / height);
+    frame.style.left = `${(stage.clientWidth - width * scale) / 2}px`;
     frame.style.width = `${width}px`;
-    frame.style.height = `${Math.max(height, 400)}px`;
+    frame.style.height = `${height}px`;
     frame.style.transform = `scale(${scale})`;
-    stage.style.height = `${Math.max(height, 400) * scale}px`;
+    stage.style.height = `${height * scale}px`;
   }
   function preview() {
     const state = value();
@@ -37,7 +43,7 @@
   }
   function changed() {
     dirty = true;
-    document.querySelector('#hero-preview-status').textContent = 'Preview · Unsaved changes';
+    document.querySelector('#hero-preview-status').textContent = form.elements.namedItem('enabled').checked ? 'Preview · Unsaved changes' : 'Hero hidden on the homepage';
     document.querySelector('#hero-save-status').textContent = 'You have unpublished changes.';
     clearTimeout(timer); timer = setTimeout(preview, 90);
   }
@@ -77,7 +83,9 @@
     if (event.data?.type === 'hero-preview-size' && Number.isFinite(event.data.height)) { measuredHeight = Math.max(0, Math.min(3000, event.data.height)); resize(); }
   });
   frame.addEventListener('load', preview);
+  previewPanel.addEventListener('toggle', () => { if (previewPanel.open) preview(); });
   new ResizeObserver(() => resize()).observe(stage);
+  window.addEventListener('resize', () => resize());
   form.addEventListener('submit', () => { renumber(); dirty = false; const button = form.querySelector('[type="submit"]'); button.disabled = true; button.textContent = 'Saving hero…'; });
   window.addEventListener('beforeunload', event => { if (dirty) { event.preventDefault(); event.returnValue = ''; } });
   preview();

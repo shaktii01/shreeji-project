@@ -18,7 +18,7 @@ $inquiryMessage = cms_text('product-card', 'text_18a2d938e127') . $cardDetails['
   data-tag="<?= e($cardDetails['tag']) ?>">
   <a class="product-image" href="<?= e($cardUrl) ?>" aria-label="View details for <?= e($cardDetails['name']) ?>">
     <img src="<?= e($cardPrimaryImage) ?>" alt="<?= e($cardDetails['name']) ?>" loading="lazy">
-    <span class="product-badge"><?= e($cardDetails['tag']) ?></span>
+    <?php if($cardDetails['tag']!==''): ?><span class="product-badge"><?= e($cardDetails['tag']) ?></span><?php endif ?>
     <span class="product-photo-count" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m21 15-4.5-4.5L8 19"/></svg>
       <?= count($cardImages) ?> <?= e(cms_text('product-card', 'text_84a6dae49cf0')) ?>
@@ -27,7 +27,7 @@ $inquiryMessage = cms_text('product-card', 'text_18a2d938e127') . $cardDetails['
   <div class="product-content">
     <div class="product-top-row">
       <p class="product-type"><?= e($cardDetails['type']) ?></p>
-      <span class="product-cap-pill"><?= e($cardDetails['capacity']) ?></span>
+      <?php if($cardDetails['capacity']!==''): ?><span class="product-cap-pill"><?= e($cardDetails['capacity']) ?></span><?php endif ?>
     </div>
     <h3><a href="<?= e($cardUrl) ?>"><?= e($cardDetails['name']) ?></a></h3>
     <p class="product-summary"><?= e($cardDetails['summary']) ?></p>

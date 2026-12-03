@@ -3,9 +3,14 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__).'/app/helpers/database.php';
 try {
-    foreach (explode(';', (string)file_get_contents(__DIR__.'/schema.sql')) as $sql) {
-        $stmt = trim($sql);
-        if ($stmt !== '' && !preg_match('/^INSERT\s/i', $stmt)) db()->exec($stmt);
+    $schema=file_get_contents(__DIR__.'/schema.sql');
+    if($schema===false) throw new RuntimeException('Could not read database/schema.sql.');
+    // Apply the table definitions before importing legacy content or seeding defaults.
+    $definitions=preg_split('/^\h*INSERT\b/im',$schema,2)[0];
+    $definitions=preg_replace('/^\h*--[^\r\n]*/m','',$definitions);
+    foreach (explode(';',$definitions) as $sql) {
+        $statement=trim($sql);
+        if($statement!=='') db()->exec($statement);
     }
     // Upgrade existing password-only installations without replacing their account.
     if (!db()->query("SHOW COLUMNS FROM site_admins LIKE 'email'")->fetch()) {

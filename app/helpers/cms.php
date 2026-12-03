@@ -46,7 +46,7 @@ function cms_style(): string {
     $font=in_array($d['font'],['Inter','Arial','Georgia','Verdana'],true)?$d['font']:'Inter';
     $heading=in_array($d['heading_font'],['Cinzel','Inter','Georgia','Arial'],true)?$d['heading_font']:'Cinzel';
     $color=fn($key,$fallback)=>preg_match('/^#[a-f0-9]{6}$/i',(string)$d[$key])?$d[$key]:$fallback;
-    return '<style>:root{'.implode(';',$vars).';color:'.$color('text','#1c2a37').';background:'.$color('background','#ffffff').';font-family:'.$font.',sans-serif}body{background:'.$color('background','#ffffff').';color:'.$color('text','#1c2a37').'}h1,h2,h3{font-family:'.$heading.',serif}.container{width:min('.max(800,min(1800,(int)$d['width'])).'px,calc(100% - 48px))}.section{padding-block:'.max(20,min(200,(int)$d['section_spacing'])).'px}.button{border-radius:'.max(0,min(60,(int)$d['radius'])).'px}.admin-logo{max-width:180px;max-height:64px;object-fit:contain}</style>';
+    return '<style>:root{'.implode(';',$vars).';color:'.$color('text','#1c2a37').';background:'.$color('background','#ffffff').';font-family:'.$font.',sans-serif;--site-content-width:'.max(800,min(1800,(int)$d['width'])).'px}body{background:'.$color('background','#ffffff').';color:'.$color('text','#1c2a37').'}h1,h2,h3{font-family:'.$heading.',serif}.container{width:min(var(--site-content-width),calc(100% - 48px))}.section{padding-block:'.max(20,min(200,(int)$d['section_spacing'])).'px}.button{border-radius:'.max(0,min(60,(int)$d['radius'])).'px}.admin-logo{max-width:180px;max-height:64px;object-fit:contain}</style>';
 }
 
 function cms_render_layout(string $html): string {

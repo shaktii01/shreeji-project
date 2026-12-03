@@ -25,7 +25,7 @@ if($postedAction==='save_faq_copy') {
 <?php if($editingFaq): ?>
     <a class="back-link" href="<?= e($faqAdminUrl) ?>"><?= dash_icon('back') ?> Back to FAQs</a>
     <div class="page-heading"><h1><?= $originalFaq===null?'Add question':'Edit question' ?></h1></div>
-    <form method="post" action="<?= e($faqAdminUrl) ?>">
+    <form class="single-editor" method="post" action="<?= e($faqAdminUrl) ?>">
         <?php csrf_input() ?>
         <input type="hidden" name="action" value="save_faq">
         <input type="hidden" name="faq_index" value="<?= e((string)$faqIndex) ?>">
@@ -71,7 +71,7 @@ if($postedAction==='save_faq_copy') {
                 <?php product_input($key,$label,$copyDraft,$key==='faq_button_url'?'Use the site’s WhatsApp link':'',$key==='faq_title',$key==='faq_intro'); ?>
             <?php endforeach ?>
             <p class="field-hint">Clear the button text to hide the contact button.</p>
-            <button type="submit" class="btn primary"><?= dash_icon('check') ?> Save section text</button>
+            <div class="panel-actions"><button type="submit" class="btn primary"><?= dash_icon('check') ?> Save section text</button></div>
         </form>
     </details>
 <?php endif ?>

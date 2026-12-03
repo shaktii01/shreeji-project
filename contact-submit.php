@@ -31,8 +31,12 @@ if(!isset($_SESSION['contact_csrf']) || !hash_equals($_SESSION['contact_csrf'],$
 
 if($error===null) {
     try {
-        save_contact_submission($requestKey,$fields,$source);
-        $_SESSION['contact_result'][$source]=['saved'=>true,'whatsapp'=>contact_whatsapp_followup($fields,$settings)];
+        if(save_contact_submission($requestKey,$fields,$source)) {
+            $_SESSION['contact_result'][$source]=['saved'=>true,'whatsapp'=>contact_whatsapp_followup($fields,$settings)];
+        } else {
+            $error='This form already sent an enquiry. Review your details and send again to submit a new enquiry.';
+            $validKey=false;
+        }
     } catch(PDOException $exception) {
         error_log('Contact enquiry could not be saved: '.$exception->getCode());
         $error='We couldn’t save your enquiry. Please try again or call our team.';

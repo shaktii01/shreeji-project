@@ -22,7 +22,7 @@ function contact_form_state(string $source,bool $secure): array {
 
 function contact_service_options(string $source): array {
     $keys=['text_0a50be60b3be','text_57eff5cc44a5','text_d4495015598c','text_b20b8c6b94ed','text_c300b6ab9609','text_3a58d8d32175'];
-    return array_map(static fn(string $key): string => cms_text($source,$key),$keys);
+    return [...array_map(static fn(string $key): string => cms_text($source,$key),$keys),'Other'];
 }
 
 function contact_post_text(string $key): string {
@@ -42,10 +42,16 @@ function contact_request_error(array $fields,string $source): ?string {
     return null;
 }
 
-function save_contact_submission(string $requestKey,array $fields,string $source): void {
+function save_contact_submission(string $requestKey,array $fields,string $source): bool {
+    $submission=[$fields['name'],$fields['phone'],$fields['service'],$fields['message'],$source];
     $query=db()->prepare('INSERT INTO contact_submissions (request_key,customer_name,phone,service,message,source,submitted_at)
         VALUES (?,?,?,?,?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE id=id');
-    $query->execute([$requestKey,$fields['name'],$fields['phone'],$fields['service'],$fields['message'],$source]);
+    $query->execute([$requestKey,...$submission]);
+    if($query->rowCount()===1) return true;
+
+    $existing=db()->prepare('SELECT customer_name, phone, service, message, source FROM contact_submissions WHERE request_key=?');
+    $existing->execute([$requestKey]);
+    return $existing->fetch(PDO::FETCH_NUM)===$submission;
 }
 
 function contact_whatsapp_followup(array $fields,array $settings): string {

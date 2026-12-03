@@ -3,6 +3,7 @@ declare(strict_types=1);
 if(PHP_SAPI!=='cli') { http_response_code(404); exit; }
 if(!str_ends_with((string)getenv('DB_NAME'),'_test')) { fwrite(STDERR,"Use a dedicated DB_NAME ending in _test.\n"); exit(1); }
 require dirname(__DIR__).'/app/helpers/functions.php';
+require dirname(__DIR__).'/app/helpers/product-admin.php';
 require dirname(__DIR__).'/app/data/content.php';
 require dirname(__DIR__).'/app/helpers/hero.php';
 require dirname(__DIR__).'/app/helpers/service-admin.php';
@@ -15,6 +16,7 @@ require dirname(__DIR__).'/app/helpers/contact-info-admin.php';
 $cookie=tempnam(sys_get_temp_dir(),'product-test-');
 $base=getenv('CMS_TEST_URL')?:'http://127.0.0.1:8088';
 $files=[];
+$importFixtures=[];
 $contactRequestKeys=[];
 function check(bool $ok,string $label): void { if(!$ok) throw new RuntimeException($label); echo 'PASS: '.$label."\n"; }
 function request(string $path,?array $post=null): array {
@@ -29,7 +31,7 @@ function request(string $path,?array $post=null): array {
         };
         curl_setopt($c,CURLOPT_POST,true); curl_setopt($c,CURLOPT_POSTFIELDS,count(array_filter($post,static fn($v)=>$v instanceof CURLFile))?$flatten($post):http_build_query($post));
     }
-    $body=curl_exec($c); $status=curl_getinfo($c,CURLINFO_RESPONSE_CODE); curl_close($c);
+    $body=curl_exec($c); $status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);
     return [$status,$body,$location];
 }
 function hidden_value(string $html,string $name): string { preg_match('/name="'.preg_quote($name,'/').'"[^>]*value="([^"]*)"/',$html,$m); return html_entity_decode($m[1]??'',ENT_QUOTES,'UTF-8'); }
@@ -40,6 +42,26 @@ function product_fields(string $html,?int $index=null): array {
 function upload_image(): CURLFile { return new CURLFile(dirname(__DIR__).'/assets/images/shree-ji-logo.png','image/png','product.png'); }
 function test_catalog(): array { return hydrate_content(db_document('content')??[])['products']; }
 function remember_files(array $product): void { global $files; foreach(array_merge([$product['image']],$product['images']) as $image) if(str_starts_with($image,'uploads/')) $files[]=basename($image); }
+function import_sheet(array $rows,string $format='csv'): CURLFile {
+    global $importFixtures;
+    $path=tempnam(sys_get_temp_dir(),'shreeji-import-');
+    $importFixtures[]=$path;
+    if($format==='csv') {
+        $stream=fopen($path,'wb');
+        foreach($rows as $row) fputcsv($stream,$row,',','"','');
+        fclose($stream);
+    } else {
+        require_once dirname(__DIR__).'/vendor/autoload.php';
+        $book=new PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $book->getActiveSheet()->fromArray($rows);
+        PhpOffice\PhpSpreadsheet\IOFactory::createWriter($book,ucfirst($format))->save($path);
+        $book->disconnectWorksheets();
+    }
+    return new CURLFile($path,'application/octet-stream','catalog.'.$format);
+}
+function import_fields(string $html): array {
+    return ['action'=>'import_products','csrf'=>hidden_value($html,'csrf'),'version'=>hidden_value($html,'version')];
+}
 function hero_fields(string $html): array {
     $hero=hero_content(hydrate_content(db_document('content')??[]));
     $post=$hero; unset($post['images']);
@@ -56,9 +78,11 @@ try {
     [$s,$html]=request('/contact-submit.php'); check($s===405,'Contact submission endpoint accepts POST only');
     [$s,$html]=request('/?hero_preview=1'); check($s===403,'Unsaved hero preview requires authentication');
     [$s,$html]=request('/login'); $token=hidden_value($html,'csrf');
-    foreach(['save_product','delete_product','save_service','delete_service','save_service_headings','save_brands','save_areas','save_plan','delete_plan','save_amc_section','save_review','delete_review','save_testimonial_copy','save_faq','delete_faq','save_faq_copy','save_contact_info','save','upload'] as $action) { [$s,$body]=request('/admin.php',['action'=>$action,'csrf'=>$token]); check($s===401 && !str_contains($body,'id="product-form"'),'Anonymous '.$action.' denied'); }
+    foreach(['save_product','delete_product','import_products','save_service','delete_service','save_service_headings','save_brands','save_brand_logo','remove_brand_logo','save_areas','save_plan','delete_plan','save_amc_section','save_review','delete_review','save_testimonial_copy','save_faq','delete_faq','save_faq_copy','save_contact_info','save','upload'] as $action) { [$s,$body]=request('/admin.php',['action'=>$action,'csrf'=>$token]); check($s===401 && !str_contains($body,'id="product-form"'),'Anonymous '.$action.' denied'); }
     [$s,$html,$to]=request('/login',['action'=>'setup','csrf'=>$token,'setup_key'=>database_config()['setup_key'],'email'=>'admin@example.test','password'=>'ProductTest-493782']); check($s===303 && $to==='/admin.php','Administrator setup');
     [$s,$html]=request('/admin.php'); check($s===200 && str_contains($html,'Add your first product') && !str_contains($html,'Business &amp; page headings'),'Product-only empty dashboard');
+    [$s,$html]=request('/products/');
+    check($s===200 && str_contains($html,'class="catalog-empty"') && !str_contains($html,'id="catalog-search"'),'Empty storefront catalog displays a message without unusable filters');
     [$s,$html]=request('/admin.php?new=1'); $post=product_fields($html);
     [$s,$body]=request('/admin.php?new=1',$post); check(str_contains($body,'Upload a cover image') && test_catalog()===[],'New products require a cover image');
     $post['csrf']='invalid'; $post['main_image']=upload_image(); [$s,$body]=request('/admin.php?new=1',$post); check($s===403 && test_catalog()===[],'Invalid CSRF cannot create products');
@@ -68,6 +92,7 @@ try {
     check(str_starts_with($catalog[0]['image'],'uploads/') && count($catalog[0]['images'])===1,'Cover and gallery uploads attach directly to product');
     [$s,$bytes]=request('/assets/uploads.php?file='.basename($catalog[0]['image'])); check($s===200 && str_starts_with($bytes,"\x89PNG"),'Uploaded cover streams publicly');
     [$s,$html]=request('/product.php?slug=integration-purifier'); check($s===200 && str_contains($html,'Custom value'),'Published product appears on website');
+    [$s,$html]=request('/product/integration-purifier'); check($s===200 && str_contains($html,'Custom value'),'Clean product URL opens the published product directly');
     [$s,$html]=request('/admin.php'); $csrf=hidden_value($html,'csrf');
     [$s,$body]=request('/admin.php',['action'=>'save','csrf'=>$csrf,'section'=>'settings','payload'=>'{}']); check($s===400 && db_document('content')['settings']===$baseline['settings'],'Removed website editor endpoint cannot change settings');
     [$s,$html]=request('/admin.php?new=1'); $duplicate=product_fields($html); $duplicate['main_image']=upload_image(); [$s,$body]=request('/admin.php?new=1',$duplicate); check(count(test_catalog())===1 && str_contains($body,'Another product uses this URL'),'Duplicate product URLs rejected');
@@ -76,9 +101,68 @@ try {
     [$s,$body]=request('/admin.php',['action'=>'delete_product','product_index'=>'0','csrf'=>$update['csrf'],'version'=>$oldVersion]); check(str_contains($body,'catalog changed') && count(test_catalog())===1,'Stale deletion rejected');
     [$s,$html]=request('/admin.php?edit=0'); $update=product_fields($html,0); $update['slug']='updated-purifier'; $update['main_image']=upload_image();
     [$s,$body]=request('/admin.php?edit=0',$update); $catalog=test_catalog(); remember_files($catalog[0]); check($s===303 && count(product_images($catalog[0]))===1,'Cover replacement works without unrelated fallback gallery images');
+    $legacy=db_document('content');
+    $legacy['products'][0]['images']="hero-kitchen-2.jpg\nhero-kitchen-3.jpg";
+    $legacy['products'][0]['legacy_note']='Preserve older product metadata';
+    db_save_document('content',$legacy);
+    [$s,$html]=request('/admin.php?edit=0');
+    $update=product_fields($html,0)+['keep_images'=>['hero-kitchen-2.jpg','hero-kitchen-3.jpg']];
+    [$s,$body]=request('/admin.php?edit=0',$update);
+    $catalog=test_catalog();
+    check($s===303 && $catalog[0]['images']===['hero-kitchen-2.jpg','hero-kitchen-3.jpg'] &&
+        $catalog[0]['legacy_note']==='Preserve older product metadata','Editing a legacy gallery preserves selected images and saved metadata');
     [$s,$html]=request('/admin.php?edit=0');
     [$s,$body]=request('/admin.php',['action'=>'delete_product','csrf'=>hidden_value($html,'csrf'),'product_index'=>'0','version'=>hidden_value($html,'version')]); check($s===303 && test_catalog()===[],'Delete final product leaves an empty catalog');
-    $after=db_document('content'); unset($after['products'],$baseline['products']); check($after===$baseline,'Product management preserves all other website content');
+    $after=db_document('content'); $before=$baseline; unset($after['products'],$before['products']); check($after===$before,'Product management preserves all other website content');
+
+    [$s,$html]=request('/admin.php?new=1');
+    $tooManyPhotos=product_fields($html)+['main_image'=>upload_image(),'gallery_images[0]'=>upload_image(),'gallery_images[1]'=>upload_image(),'gallery_images[2]'=>upload_image()];
+    [$s,$body]=request('/admin.php?new=1',$tooManyPhotos);
+    check(str_contains($body,'at most 3 photos') && test_catalog()===[],'Single entry rejects a fourth photo');
+    $importUrl='/admin.php?section=import';
+    [$s,$template]=request($importUrl.'&download=template');
+    check($s===200 && str_contains($template,'name,category,image_1,image_2,image_3'),'Import template has the supported columns');
+    [$s,$html]=request($importUrl); $import=import_fields($html);
+    $header=['name','category','image_1','image_2','image_3'];
+    $zipPath=tempnam(sys_get_temp_dir(),'shreeji-zip-'); $importFixtures[]=$zipPath;
+    $zip=new ZipArchive(); $zip->open($zipPath,ZipArchive::OVERWRITE);
+    $zip->addFile(dirname(__DIR__).'/assets/images/pureit-ultima-rock.jpg','Photos/cover.jpg');
+    $zip->close();
+    $photoZip=new CURLFile($zipPath,'application/zip','photos.zip');
+    $importRow=['CSV purifier','Purifiers','cover.jpg','hero-kitchen-2.jpg','hero-kitchen-3.jpg'];
+    [$s,$body]=request($importUrl,$import+['photo_zip'=>$photoZip,'catalog_sheet'=>import_sheet([$header,$importRow,['Missing cover','Purifiers','']])]);
+    check(str_contains($body,'Row 3') && test_catalog()===[],'A missing cover rejects the entire batch');
+    [$s,$body]=request($importUrl,$import+['photo_zip'=>$photoZip,'catalog_sheet'=>import_sheet([array_merge($header,['image_4']),$importRow])]);
+    check(str_contains($body,'image_4') && test_catalog()===[],'Import rejects a fourth photo column');
+    [$s,$body]=request($importUrl,$import+['photo_zip'=>$photoZip,'catalog_sheet'=>import_sheet([$header,$importRow])]);
+    $catalog=test_catalog();
+    check($s===303 && count($catalog)===1 && count(product_images($catalog[0]))===3,'CSV and ZIP import publishes a product with three photos');
+    remember_files($catalog[0]);
+    [$s,$body]=request('/assets/uploads.php?file='.basename($catalog[0]['image']));
+    check($s===200 && str_starts_with($body,"\xff\xd8"),'The archived cover streams publicly');
+    foreach(['xlsx','xls'] as $format) {
+        [$s,$html]=request($importUrl);
+        [$s,$body]=request($importUrl,import_fields($html)+['catalog_sheet'=>import_sheet([$header,[strtoupper($format).' purifier','Purifiers','hero-kitchen-1.jpg']],$format)]);
+        $catalog=test_catalog();
+        check($s===303 && end($catalog)['slug']===$format.'-purifier',strtoupper($format).' imports and creates the product URL from its name');
+    }
+    [$s,$html]=request($importUrl);
+    [$s,$body]=request($importUrl,import_fields($html)+['catalog_sheet'=>import_sheet([$header,['XLSX purifier','Purifiers','hero-kitchen-1.jpg']])]);
+    check(str_contains($body,'already exists') && count(test_catalog())===3,'An existing slug rejects an import');
+    $fillRows=[$header];
+    for($i=4;$i<=100;$i++) $fillRows[]=['Capacity product '.$i,'Purifiers','hero-kitchen-1.jpg'];
+    [$s,$html]=request($importUrl);
+    [$s,$body]=request($importUrl,import_fields($html)+['catalog_sheet'=>import_sheet(array_merge($fillRows,[['Over capacity','Purifiers','hero-kitchen-1.jpg']]))]);
+    check(str_contains($body,'Available slots: 97') && count(test_catalog())===3,'Over-capacity batch leaves the catalog unchanged');
+    [$s,$body]=request($importUrl,import_fields($html)+['catalog_sheet'=>import_sheet($fillRows)]);
+    check($s===303 && count(test_catalog())===100,'Import can fill the catalog to exactly 100 products');
+    [$s,$html]=request('/admin.php');
+    $version=catalog_version(test_catalog());
+    $overflow=product_fields($html)+['main_image'=>upload_image()]; $overflow['version']=$version;
+    [$s,$body]=request('/admin.php?new=1',$overflow);
+    check(str_contains($body,'Available slots: 0') && count(test_catalog())===100,'Server rejects single entry at 100 products');
+    db_save_document('content',$baseline);
+
     $beforeHero=db_document('content');
     [$s,$html]=request('/admin.php?section=hero'); check($s===200 && str_contains($html,'id="hero-form"'),'Focused homepage hero editor loads');
     $heroPost=hero_fields($html); $heroPost['title']='A custom home hero'; $heroPost['accent']='Edited in the dashboard'; $heroPost['primary_label']='Talk to us'; $heroPost['primary_url']='/contact'; $heroPost['accent_color']='#123abc'; $heroPost['overlay_opacity']=70; $heroPost['autoplay']=0; $heroPost['interval']=7; $heroPost['stats']=[['value'=>'250+','label'=>'Custom installations','icon'=>'drop']];
@@ -160,14 +244,26 @@ try {
     $expectedBrands['settings']['brands']=['New & First','Second Brand','Third Brand','Fourth Brand','Fifth Brand','Sixth Brand','Seventh Brand'];
     check($afterBrands===$expectedBrands,'Only brand settings change in MySQL and duplicate names are removed');
     [$s,$home]=request('/');
-    $featured=strpos($home,'class="brand-feature-grid"');
-    $more=strpos($home,'class="brand-feature-more"');
-    check($s===200 && $featured!==false && $more>$featured && str_contains(substr($home,$featured,$more-$featured),'New &amp; First') && str_contains(substr($home,$more),'Seventh Brand'),'Homepage displays the ordered featured and additional brands');
-    check(str_contains($home,'Our purifier brands') && str_contains($home,'Available for service') && str_contains($home,'Independent service provider'),'Homepage displays the saved brand copy');
+    check($s===200 && !str_contains($home,'class="brand-gallery"'),'Homepage omits the gallery when no brand has a logo');
     [$s,$page]=request('/products/');
     check($s===200 && str_contains($page,'New &amp; First') && str_contains($page,'Seventh Brand'),'Products page uses the same brand list');
     [$s,$html]=request($brandsUrl,$brandsPost);
     check($s!==303 && str_contains($html,'brands section changed'),'Stale brands edits are rejected');
+    [$s,$form]=request($brandsUrl);
+    $logoPost=['action'=>'save_brand_logo','brand'=>'New & First','csrf'=>hidden_value($form,'csrf'),'brand_version'=>hidden_value($form,'brand_version')];
+    [$s,$html]=request($brandsUrl,$logoPost);
+    check($s!==303 && str_contains($html,'Choose one logo image'),'Brand logo upload requires an image');
+    [$s,$html,$to]=request($brandsUrl,$logoPost+['brand_logo'=>upload_image()]);
+    $logoPath=brand_logo(db_document('content')['settings'],'New & First');
+    $files[]=basename($logoPath);
+    check($s===303 && $to===$brandsUrl && str_starts_with($logoPath,'uploads/'),'Uploading a logo publishes it for the selected brand');
+    [$s,$home]=request('/');
+    preg_match('~<section class="brand-gallery-section".*?</section>~s',$home,$logoSection);
+    check($s===200 && substr_count($logoSection[0]??'','<img ')===1 && str_contains($logoSection[0],'alt="New &amp; First"') &&
+        !str_contains($logoSection[0],'Available for service'),'Homepage gallery displays the logo image and accessible brand name without captions');
+    [$s,$form]=request($brandsUrl);
+    [$s,$html]=request($brandsUrl,array_replace($logoPost,['action'=>'remove_brand_logo','brand_version'=>hidden_value($form,'brand_version')]));
+    check($s===303 && brand_logo(db_document('content')['settings'],'New & First')==='','Removing a logo hides it from the homepage');
     $contactInfoUrl='/admin.php?section=contact-info';
     $beforeContactInfo=db_document('content');
     [$s,$form]=request($contactInfoUrl);
@@ -409,6 +505,19 @@ try {
         request('/contact-submit.php',$enquiry);
         $enquiryCounts->execute([$requestKey]);
         check((int)$enquiryCounts->fetchColumn()===1,'Retrying the same form does not duplicate the enquiry');
+        $changed=array_replace($enquiry,['message'=>'New details for a second enquiry.']);
+        request('/contact-submit.php',$changed);
+        [$s,$retryForm]=request($publicPath);
+        $freshKey=hidden_value($retryForm,'request_key');
+        check($s===200 && str_contains($retryForm,'This form already sent an enquiry.') &&
+            str_contains($retryForm,$changed['message']) && $freshKey!=='' && $freshKey!==$requestKey,
+            'Editing a previously submitted form keeps the new details and issues a fresh request key');
+        if($source==='contact') {
+            $contactRequestKeys[]=$freshKey;
+            request('/contact-submit.php',array_replace($changed,['request_key'=>$freshKey,'csrf'=>hidden_value($retryForm,'csrf')]));
+            $enquiryCounts->execute([$freshKey]);
+            check((int)$enquiryCounts->fetchColumn()===1,'A second enquiry can be sent after reviewing the changed details');
+        }
     }
     [$s,$inbox]=request($inboxUrl);
     $contactPosition=strpos($inbox,'Integration customer contact');
@@ -425,6 +534,7 @@ try {
     if($adminBackup===false) db()->exec('DELETE FROM site_admins'); else db()->prepare('UPDATE site_admins SET email=?,password_hash=? WHERE id=1')->execute([$adminBackup['email'],$adminBackup['password_hash']]);
     db()->exec('DELETE FROM admin_login_attempts');
     foreach(array_unique($files) as $file) if(preg_match('/^image-[a-f0-9]+\.(jpg|png|webp)$/',$file)) @unlink(dirname(__DIR__).'/app/uploads/'.$file);
+    foreach($importFixtures as $fixture) @unlink($fixture);
     if($contactRequestKeys) {
         $removeContactTest=db()->prepare('DELETE FROM contact_submissions WHERE request_key=?');
         foreach($contactRequestKeys as $requestKey) $removeContactTest->execute([$requestKey]);

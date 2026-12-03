@@ -1,19 +1,25 @@
-<?php $contactFields=$contactForm['fields']??[]; ?>
+<?php
+$contactFields=$contactForm['fields']??[];
+$contactTitleTag=$pageKey==='contact'?'h1':'h2';
+$bookingTitleTag=$pageKey==='contact'?'h2':'h3';
+?>
 <section class="contact-section section" id="free-demo">
     <div class="container contact-layout">
         <div class="contact-copy">
             <span class="eyebrow"><?= e(cms_text($pageKey,'text_90bc80da668d')) ?></span>
-            <h2><?= e($settings['contact_title']) ?></h2>
+            <<?= $contactTitleTag ?> class="contact-title"><?= e($settings['contact_title']) ?></<?= $contactTitleTag ?>>
             <p><?= e($settings['contact_intro']) ?></p>
-            <div class="contact-detail"><span>☎</span><div><small><?= e(cms_text($pageKey,'text_2da453099c53')) ?></small><a href="<?= e(site_phone_url()) ?>"><?= e(site_phone()) ?></a></div></div>
-            <div class="contact-detail"><span>◷</span><div><small><?= e(cms_text($pageKey,'text_2f49f1bf037e')) ?></small><b><?= e($settings['hours']) ?></b></div></div>
-            <div class="contact-detail"><span>⌖</span><div><small><?= e(cms_text($pageKey,'text_b6a655d1d08f')) ?></small><a href="<?= e(site_map_url()) ?>" target="_blank" rel="noopener noreferrer"><?= e($settings['address']) ?></a></div></div>
+            <div class="contact-details">
+                <div class="contact-detail"><span>☎</span><div><small><?= e(cms_text($pageKey,'text_2da453099c53')) ?></small><a href="<?= e(site_phone_url()) ?>"><?= e(site_phone()) ?></a></div></div>
+                <div class="contact-detail"><span>◷</span><div><small><?= e(cms_text($pageKey,'text_2f49f1bf037e')) ?></small><b><?= e($settings['hours']) ?></b></div></div>
+                <div class="contact-detail"><span>⌖</span><div><small><?= e(cms_text($pageKey,'text_b6a655d1d08f')) ?></small><a href="<?= e(site_map_url()) ?>" target="_blank" rel="noopener noreferrer"><?= e($settings['address']) ?></a></div></div>
+            </div>
             <?php require __DIR__.'/contact-social-links.php'; ?>
         </div>
         <div class="contact-card" id="contact">
             <div class="contact-card-heading">
                 <span><?= e(cms_text($pageKey,'text_086e9efe466b')) ?></span>
-                <h3><?= e(cms_text($pageKey,'text_9f691d238a89')) ?></h3>
+                <<?= $bookingTitleTag ?> class="booking-title"><?= e(cms_text($pageKey,'text_9f691d238a89')) ?></<?= $bookingTitleTag ?>>
                 <p>Send your details so our team can help with your request.</p>
             </div>
             <form class="contact-form" id="booking-form" method="post" action="/contact-submit.php">

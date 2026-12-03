@@ -1,13 +1,4 @@
 (() => {
-  const brandSection = document.querySelector('.brand-feature-section');
-  if (brandSection && window.gsap && window.ScrollTrigger && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    gsap.registerPlugin(ScrollTrigger);
-    const brandHeading = brandSection.querySelector('.brand-feature-heading');
-    const brandItems = brandSection.querySelectorAll('.brand-feature-card, .brand-feature-more > div > span');
-    if (brandHeading) gsap.from(brandHeading, { y: 28, autoAlpha: 0, duration: .8, ease: 'power2.out', scrollTrigger: { trigger: brandHeading, start: 'top 88%', once: true } });
-    if (brandItems.length) gsap.from(brandItems, { y: 30, autoAlpha: 0, duration: .8, stagger: .12, ease: 'power2.out', scrollTrigger: { trigger: brandSection.querySelector('.brand-feature-grid'), start: 'top 88%', once: true } });
-  }
-
   const homeHero = document.querySelector('.hero-carousel');
   if (homeHero && 'IntersectionObserver' in window) {
     const heroObserver = new IntersectionObserver(([entry]) => {
@@ -33,8 +24,12 @@
     if (mobileNav && !mobileNav.hidden && !event.target.closest('.site-header')) setMenuOpen(false);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && mobileNav && !mobileNav.hidden) setMenuOpen(false);
+    if (event.key === 'Escape' && mobileNav && !mobileNav.hidden) {
+      setMenuOpen(false);
+      menuButton.focus();
+    }
   });
+  window.matchMedia('(max-width: 1060px)').addEventListener('change', () => setMenuOpen(false));
 
   let slides = [...document.querySelectorAll('.hero-slide')];
   let indicators = [...document.querySelectorAll('.hero-indicators button')];
@@ -69,31 +64,62 @@
     if (!wasOpen) { item.classList.add('faq-open'); button.setAttribute('aria-expanded', 'true'); item.querySelector('p').hidden = false; }
   }));
 
-  let filter = 'all'; const search = document.querySelector('#catalog-search');
-  const matchesFilter = (card, activeFilter) => {
-    if (activeFilter === 'all') return true;
-    const type = (card.dataset.type || '').toLowerCase();
-    const capacity = (card.dataset.capacity || '').toLowerCase();
-    const tag = (card.dataset.tag || '').toLowerCase();
-    if (activeFilter === 'ro') return type.includes('ro + uv');
-    if (activeFilter === '8l') return /\b(8|10|12)\s*l\b/i.test(capacity);
-    if (activeFilter === 'commercial') return type.includes('commercial') || capacity.includes('commercial') || capacity.includes('lph') || tag.includes('commercial');
-    if (activeFilter === 'spares') return type.includes('softener') || type.includes('membrane') || tag.includes('spare') || tag.includes('water solution');
-    return type.includes(activeFilter);
-  };
-  const updateProducts = () => {
-    let count = 0; const query = (search?.value || '').trim().toLowerCase();
-    document.querySelectorAll('.product-card').forEach(card => {
-      const visible = (card.dataset.name || '').includes(query) && matchesFilter(card, filter);
-      card.hidden = !visible; if (visible) count++;
+  const search = document.querySelector('#catalog-search');
+  if (search) {
+    const catalog = search.closest('.catalog-section');
+    const cards = [...catalog.querySelectorAll('.product-card')];
+    const filters = [...catalog.querySelectorAll('[data-filter]')];
+    const results = catalog.querySelector('.catalog-result-count');
+    const empty = catalog.querySelector('.catalog-empty');
+    const normalize = value => value.normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+    let filter = 'all';
+    let activeCategory = '';
+
+    const matchesFilter = card => {
+      const type = normalize(card.dataset.type);
+      const capacity = normalize(card.dataset.capacity);
+      const tag = normalize(card.dataset.tag);
+      if (filter === 'category') return type === normalize(activeCategory);
+      if (filter === 'ro') return /\bro\b/.test(type) && /\buv\b/.test(type);
+      if (filter === '8l') {
+        const litres = capacity.matchAll(/\b(\d+(?:[.,]\d+)?)\s*(?:l|ltr|lit(?:er|re))s?\b(?!\s*(?:\/|per\b))/g);
+        return [...litres].some(match => Number(match[1].replace(',', '.')) >= 8);
+      }
+      if (filter === 'commercial') return /commercial|(?:^|[^a-z])lph\b/.test(`${type} ${capacity} ${tag}`);
+      if (filter === 'spares') return /softener|membrane|\b(?:spares?|cartridges?|replacement filters?)\b|water solution/.test(`${type} ${tag}`);
+      return true;
+    };
+
+    const updateProducts = () => {
+      const query = normalize(search.value);
+      let count = 0;
+      cards.forEach(card => {
+        card.hidden = !normalize(card.dataset.name).includes(query) || !matchesFilter(card);
+        if (!card.hidden) count++;
+      });
+      results.textContent = `${count} ${count === 1 ? 'product' : 'products'}`;
+      empty.hidden = count > 0;
+    };
+
+    const setFilter = button => {
+      filter = button.dataset.filter;
+      activeCategory = button.dataset.category || '';
+      filters.forEach(item => {
+        item.classList.toggle('active', item === button);
+        item.setAttribute('aria-pressed', String(item === button));
+      });
+      updateProducts();
+    };
+
+    filters.forEach(button => button.addEventListener('click', () => setFilter(button)));
+    search.addEventListener('input', updateProducts);
+    catalog.querySelector('#catalog-clear').addEventListener('click', () => {
+      search.value = '';
+      setFilter(filters[0]);
+      search.focus();
     });
-    const empty = document.querySelector('.catalog-empty'); if (empty) empty.hidden = count > 0;
-  };
-  document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
-    filter = button.dataset.filter;
-    document.querySelectorAll('[data-filter]').forEach(item => item.classList.toggle('active', item === button)); updateProducts();
-  }));
-  search?.addEventListener('input', updateProducts);
+    window.addEventListener('pageshow', updateProducts);
+  }
 
   document.querySelectorAll('[data-gallery]').forEach(gallery => {
     const mainImg = gallery.querySelector('#product-main-image');

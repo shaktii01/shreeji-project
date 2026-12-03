@@ -11,8 +11,8 @@ function hero_content(array $content): array {
         'show_badge'=>true,'show_primary'=>true,'show_secondary'=>true,'show_proof'=>true,'show_stats'=>true,'show_indicators'=>true,
         'proof_label'=>$copy['text_aef4c366018f']??'Trusted by Jhansi families','rating'=>$s['rating'],'stars'=>5,'avatars'=>[$copy['text_8de0b3c47f11']??'S',$copy['text_6da43b944e49']??'J',$copy['text_a9f51566bd67']??'E'],
         'images'=>$s['hero_images'],'autoplay'=>true,'interval'=>4,'background_color'=>'#102238','overlay_color'=>'#061421','overlay_opacity'=>60,'position'=>'center center','mobile_position'=>'center center',
-        'text_color'=>'#ffffff','accent_color'=>'#cfa74a','button_color'=>'#c89c32','button_text'=>'#102238','secondary_color'=>'#ffffff','alignment'=>'left','mobile_alignment'=>'center',
-        'font'=>'Cinzel','text_case'=>'uppercase','title_size'=>60,'mobile_title_size'=>32,'height'=>720,'mobile_height'=>760,'copy_width'=>720,
+        'text_color'=>'#ffffff','accent_color'=>'#cfa74a','button_color'=>'#c89c32','button_text'=>'#102238','secondary_color'=>'#ffffff','alignment'=>'center','mobile_alignment'=>'center',
+        'font'=>'Cinzel','text_case'=>'uppercase','title_size'=>54,'mobile_title_size'=>29,'height'=>720,'mobile_height'=>760,'copy_width'=>720,
         'stats'=>[
             ['value'=>$copy['text_22cbc6c1934d']??'15+','label'=>$copy['text_dfa80a281c6c']??'Years of Experience','icon'=>'award'],
             ['value'=>$copy['text_7ce4bf58a514']??'10K+','label'=>$copy['text_c0d5cf1740ac']??'Happy Customers','icon'=>'users'],

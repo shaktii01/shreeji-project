@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/brands.php';
 
 const BRAND_COPY_FIELDS = [
     'brand_feature_eyebrow'=>'Small heading',
@@ -19,17 +20,19 @@ function brand_editor_values(array $content): array {
         $values[$key]=$settings[$key]??$fallback;
     }
     $values['brands']=$settings['brands'];
+    $values['brand_logos']=$settings['brand_logos']??[];
     return $values;
 }
 
 function save_brand_settings(array $post): void {
     $values=[];
     foreach(BRAND_COPY_FIELDS as $key=>$label) {
+        if(!array_key_exists($key,$post)) continue;
         $values[$key]=product_form_value($post,$key);
         $limit=in_array($key,['brand_feature_intro','brand_feature_disclaimer'],true)?3000:250;
         if(strlen($values[$key])>$limit) throw new RuntimeException($label.' is too long.');
     }
-    if($values['brand_feature_title']==='') throw new RuntimeException('Enter a main heading for the brands section.');
+    if(($values['brand_feature_title']??null)==='') throw new RuntimeException('Enter a main heading for the brands section.');
 
     $brands=split_list(product_form_value($post,'brands'));
     if(count($brands)>100) throw new RuntimeException('Enter up to 100 brands.');
@@ -44,6 +47,26 @@ function save_brand_settings(array $post): void {
             throw new RuntimeException('The brands section changed in another window. Reload the page before saving.');
         }
         $latest['settings']=array_replace($latest['settings'],$values);
+        return $latest;
+    });
+}
+
+function save_brand_logo(string $action,array $post,array $files,array &$created): void {
+    $brand=product_form_value($post,'brand');
+    $version=product_form_value($post,'brand_version');
+    $candidates=product_upload_candidates(product_upload_file_list($files['brand_logo']??[]));
+    if($action==='save_brand_logo' && count($candidates)!==1) {
+        throw new RuntimeException('Choose one logo image to upload.');
+    }
+
+    update_site_content(static function(array $latest) use($action,$brand,$version,$candidates,&$created): array {
+        $current=brand_editor_values($latest);
+        if(!hash_equals(catalog_version($current),$version) || !in_array($brand,$current['brands'],true)) {
+            throw new RuntimeException('The brands section changed in another window. Reload the page before saving.');
+        }
+        $logos=$current['brand_logos'];
+        $logos[$brand]=$action==='save_brand_logo'?product_store_uploads($candidates,$created)[0]:'';
+        $latest['settings']['brand_logos']=$logos;
         return $latest;
     });
 }

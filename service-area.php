@@ -4,7 +4,8 @@ require_once __DIR__.'/app/config/config.php';
 require_once __DIR__.'/app/helpers/functions.php';
 require_once __DIR__.'/app/data/content.php';
 
-$slug = trim((string)($_GET['area'] ?? ''));
+$areaParam = $_GET['area'] ?? '';
+$slug = is_string($areaParam) ? trim($areaParam) : '';
 $areaName = $slug !== '' ? find_area_by_slug($areas, $slug) : null;
 $isIndexMode = ($slug === '');
 $isNotFound = (!$isIndexMode && $areaName === null);

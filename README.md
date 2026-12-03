@@ -1,11 +1,23 @@
 # Shree Ji Enterprises website
 
-PHP 8.1+ website with administrator sign-in at `/login` and a MySQL-backed dashboard at `/admin.php`. Signed-out dashboard visitors are redirected to `/login`; successful sign-in opens the dashboard, and sign-out returns to `/login`. Requires PDO MySQL, fileinfo, sessions, and writable `app/uploads/`. Apache with `mod_rewrite` is recommended for deployment.
+PHP 8.2+ website with administrator sign-in at `/login` and a MySQL-backed dashboard at `/admin.php`. Use PHP 8.3 on Hostinger. The application uses PDO MySQL, fileinfo and sessions. Excel import uses the bundled Composer dependencies and PHP's zip, XML, mbstring, iconv and GD extensions.
+
+## Deploy to Hostinger
+
+1. In hPanel, open the destination PHP/HTML website and select PHP 8.3 in **PHP Configuration**. Enable `pdo_mysql`, `fileinfo`, `zip`, `mbstring`, `iconv`, `gd`, `dom`, `simplexml`, `xml`, `xmlreader` and `xmlwriter` where applicable.
+2. Upload the Hostinger ZIP through File Manager and extract it inside `public_html`. `index.php`, `.htaccess`, `.user.ini`, `app/`, `assets/`, `database/` and `vendor/` should be directly in `public_html`. The release ZIP includes `vendor/`, so Composer is already taken care of. Make sure `app/uploads/` is writable by the hosting account.
+3. Create a MySQL database and assign a database user in hPanel. In phpMyAdmin, select that database before importing `database/schema.sql` from the unzipped package. The file creates the four application tables and seeds the starter site content.
+4. In `public_html`, duplicate `.env.example` as `.env`. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` from hPanel. Copy the full database and user names, including any account prefix. Set `DB_SETUP_KEY` to a private random value from your password manager and keep `APP_DEBUG=false`.
+5. Open `https://your-domain/login`, enter your setup key and create your administrator account. Open the homepage and `/products/`, then sign into `/admin.php` to verify the catalog. You can clear `DB_SETUP_KEY` once the admin account is created.
+
+The package includes upload settings for a spreadsheet up to 4 MB and a photo ZIP up to 48 MB. If the host enforces smaller limits, use hPanel to set `upload_max_filesize` to at least `48M` and `post_max_size` to at least `54M`, or upload smaller batches.
+
+Official hPanel instructions are available for [uploading a PHP website](https://www.hostinger.com/support/1583289-how-to-manually-transfer-a-website-from-another-provider-to-hostinger/), [importing the database](https://www.hostinger.com/support/1864324-how-to-upload-and-set-up-your-database-at-hostinger/) and [setting PHP options](https://www.hostinger.com/support/4667515-how-to-manage-php-extensions-and-options-in-hostinger/).
 
 ## Configure MySQL
 
 1. Create a MySQL database and a database user with access to it. Use `utf8mb4`.
-2. Copy `.env.example` to `.env`. Enter `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. Set `DB_SETUP_KEY` to a long, random private value. For this local XAMPP installation, `.env` is already configured for database `shreeji`, user `root`, and an empty password. The local file is ignored by Git and protected from HTTP access.
+2. Copy `.env.example` to `.env`. Enter `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. Set `DB_SETUP_KEY` to a long, random private value. The local file is ignored by Git and protected from HTTP access. If working from source, run `composer install` for Excel import.
 3. From the repository root, run:
 
    ```sh
@@ -21,7 +33,9 @@ The project automatically loads `.env` for web requests and CLI commands, includ
 
 Additional connected settings are `APP_URL` (leave empty to detect the current host), `APP_TIMEZONE`, `APP_DEBUG`, `ADMIN_SESSION_LIFETIME`, `ADMIN_LOGIN_MAX_ATTEMPTS`, `ADMIN_LOGIN_WINDOW_SECONDS`, `UPLOAD_MAX_BYTES`, and `UPLOAD_MAX_PIXELS`. Limits are validated on startup. PHP's own `upload_max_filesize` and `post_max_size` can impose lower upload limits. `APP_URL`, when specified, must be a root origin such as `http://localhost:8000`; the site's existing absolute asset links require a web root or virtual host rather than a subfolder deployment.
 
-If a hosting account does not provide a terminal, import `database/schema.sql` in phpMyAdmin and complete the administrator setup. Default content is available immediately and is persisted when edited. Existing JSON migration requires the CLI installer; back up the JSON files before switching an existing installation.
+For a fresh database, use either the phpMyAdmin import or the PHP installer. After importing, point `.env` to the same database and open `/login` to create the first administrator with `DB_SETUP_KEY`. The database username and password go in `.env`. The email and password you create at `/login` are your dashboard credentials.
+
+Use the PHP installer to upgrade an existing database or migrate legacy JSON files. Back up the database and JSON files before upgrading.
 
 Database errors return HTTP 503; the site does not silently fall back to file storage. Back up the MySQL database and `app/uploads/` together. Old JSON files can be archived outside the web root after verifying the migration.
 
@@ -32,10 +46,12 @@ Sign in at `/login` and open the dashboard at `/admin.php` to manage products, s
 - View published products with real product, category and photo counts.
 - Search, filter by category, sort by name and browse the product list.
 - Add a product with a name, category, cover photo and optional price. Leaving the price empty displays “Request price”.
-- Upload a cover and gallery photos directly in the product form, with immediate browser previews. JPG, PNG and WebP are supported; limits come from `.env` and PHP's own upload configuration.
+- Publish up to 100 products. Each product requires one cover photo and supports up to two additional photos. The product form previews JPG, PNG and WebP uploads.
 - Edit descriptions, capacity, badges, warranty, features and custom specifications. Product URLs are generated automatically unless supplied.
 - Replace cover photos, keep or remove existing gallery photos, and delete products through a confirmation dialog.
 - Open the corresponding public product page directly from the dashboard.
+
+Choose **Bulk import** to download the template and add multiple products using CSV, XLSX or XLS. The first sheet must have one header row and one row per product. Fill in `name`, `category` and `image_1`, with `image_2` and `image_3` available for extra photos. Upload a ZIP containing the exact photo filenames from the sheet. Existing website images may also be referenced by filename. Enter plain values in Excel and use separate lines for features and for specifications in `Label: Value` format. The importer identifies errors by row and publishes the batch only after all rows pass validation and the catalog has enough slots.
 
 Saved products appear on the website immediately. The broad website configuration menus remain removed. A focused Homepage hero editor is available alongside Products. Existing website content remains intact in MySQL.
 
@@ -62,7 +78,7 @@ Choose **Services** in the sidebar to add, edit, reorder or delete service cards
 
 ## Brands editor
 
-Choose **Brands** in the sidebar to edit the headings, introduction, card subtitle and disclaimer for the homepage section. Enter one brand per line in the order it should appear. The first six are featured on the homepage, and the Products page uses the full list.
+Choose **Brands** in the sidebar to manage the homepage logo gallery. Enter one brand per line in display order and save the list. Use **Add logo** or **Replace logo** beside a brand to upload a PNG, JPG or WebP. The homepage gallery displays only brands with a logo. The Products page uses the full brand list.
 
 ## Service areas editor
 
@@ -85,10 +101,10 @@ Deploy this repository directly to the web root (for example, Hostinger `public_
 For a local preview after database setup:
 
 ```sh
-php -S 127.0.0.1:8000
+php -d upload_max_filesize=48M -d post_max_size=54M -S 127.0.0.1:8100 tests/local-router.php
 ```
 
-The PHP development server supports page directory routes such as `/products/`. Apache rewrite rules are not applied by this server; use `/sitemap.php` and `/robots.php` when previewing locally.
+Open `http://127.0.0.1:8100/` for the storefront and `http://127.0.0.1:8100/login` for the admin panel. The preview router serves clean product and service area URLs and the dynamic sitemap. Run it from the project root.
 
 ## Integration verification
 
@@ -101,4 +117,4 @@ php database/install.php
 php tests/integration.php
 ```
 
-Set `CMS_TEST_URL` if the test server uses a different address. The checks exercise authentication, product uploads and editing, custom specifications, duplicate URLs, CSRF and stale-save protection, empty catalogs, hero content and appearance, hero uploads and visibility, safe button URLs, preview access and preservation of unrelated website content. The suite temporarily replaces content and the admin account in the dedicated test database, restoring them afterward; never point it at a production server.
+Set `CMS_TEST_URL` if the test server uses a different address. The checks exercise authentication, product limits, CSV and Excel imports, image uploads, duplicate URLs, CSRF, concurrent edits, website editors and contact enquiries. The suite temporarily replaces content and the admin account in the dedicated test database and restores them afterward. Run it only against the test database.

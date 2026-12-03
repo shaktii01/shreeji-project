@@ -4,7 +4,8 @@ require_once __DIR__.'/app/config/config.php';
 require_once __DIR__.'/app/helpers/functions.php';
 require_once __DIR__.'/app/data/content.php';
 
-$slug = trim((string)($_GET['slug'] ?? ''));
+$slugParam = $_GET['slug'] ?? '';
+$slug = is_string($slugParam) ? trim($slugParam) : '';
 if ($slug === '' && !empty($products)) {
   header('Location: /products', true, 302);
   exit;
