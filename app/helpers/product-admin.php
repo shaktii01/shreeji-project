@@ -107,6 +107,23 @@ function product_store_uploads(array $candidates,array &$created): array {
     return $images;
 }
 
+/** Remove obsolete generated uploads after an edit, but retain any file referenced anywhere in site content. */
+function cleanup_unused_uploads(): void {
+    $directory=dirname(__DIR__).'/uploads';
+    if(!is_dir($directory)) return;
+    try { $saved=db_document('content')??[]; } catch(Throwable $error) { error_log('Upload cleanup skipped: '.$error->getMessage()); return; }
+    $referenced=[];
+    $collect=static function(mixed $value) use (&$collect,&$referenced): void {
+        if(is_array($value)) { foreach($value as $item) $collect($item); return; }
+        if(is_string($value) && preg_match('~(?:^|/)uploads/(image-[a-f0-9]{24}\.(?:jpg|png|webp))$~i',$value,$match)) $referenced[strtolower($match[1])]=true;
+    };
+    $collect($saved);
+    foreach(glob($directory.'/image-*.{jpg,png,webp}',GLOB_BRACE)?:[] as $path) {
+        $name=strtolower(basename($path));
+        if(!isset($referenced[$name]) && preg_match('/^image-[a-f0-9]{24}\.(?:jpg|png|webp)$/',$name)) @unlink($path);
+    }
+}
+
 function product_require_capacity(array $catalog,int $adding): void {
     if(count($catalog)+$adding>PRODUCT_LIMIT) {
         $slots=max(0,PRODUCT_LIMIT-count($catalog));

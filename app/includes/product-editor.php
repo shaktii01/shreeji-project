@@ -53,6 +53,7 @@ $galleryLimit=PRODUCT_IMAGE_LIMIT-1;
                 <input type="file" name="main_image" id="cover-input" aria-label="Choose cover photo" accept="image/jpeg,image/png,image/webp" <?= !$hasCover?'required':'' ?>>
                 <span class="replace-photo"><?= $hasCover?'Replace cover photo':'Browse files' ?></span>
             </label>
+                <?php if($hasCover): ?><label class="hero-toggle"><span>Remove current cover image</span><input type="checkbox" name="remove_cover" value="1"><i aria-hidden="true"></i></label><?php endif ?>
             <p class="field-hint" id="cover-filename"></p>
             <span class="field-label gallery-label">Gallery photos</span>
             <?php if($existingGallery): ?>

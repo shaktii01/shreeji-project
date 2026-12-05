@@ -59,6 +59,7 @@ $error='';
 $notice=(string)($_SESSION['notice']??''); unset($_SESSION['notice']);
 $created=[]; $formProduct=null; $heroDraft=null; $importIssues=[]; $staleCatalog=false;
 function catalog_redirect(string $message,string $destination='/admin.php'): never {
+    cleanup_unused_uploads();
     $_SESSION['notice']=$message; header('Location: '.$destination,true,303); exit;
 }
 if($_SERVER['REQUEST_METHOD']==='POST') {
@@ -190,8 +191,9 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
             if(!is_array($keep)) throw new RuntimeException('The gallery selection is invalid.');
             $mainCandidates=product_upload_candidates(product_upload_file_list($_FILES['main_image']??[]));
             $galleryCandidates=product_upload_candidates(product_upload_file_list($_FILES['gallery_images']??[]));
+            $removeCover=($formProduct['remove_cover']??'')==='1';
             if(count($mainCandidates)>1) throw new RuntimeException('Choose one cover image.');
-            product_catalog_mutate($version,static function(array $catalog) use($index,$product,$keep,$mainCandidates,$galleryCandidates,&$created): array {
+            product_catalog_mutate($version,static function(array $catalog) use($index,$product,$keep,$mainCandidates,$galleryCandidates,$removeCover,&$created): array {
                 if($index!==null && !isset($catalog[$index])) throw new RuntimeException('This product no longer exists.');
                 if($index===null) product_require_capacity($catalog,1);
                 product_require_unique_slug($catalog,$product['slug'],$index);
@@ -201,14 +203,14 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
                     if(!is_string($image) || $image===($old['image']??'') || !in_array($image,$allowed,true)) throw new RuntimeException('The gallery selection is no longer valid.');
                 }
                 $keep=array_values(array_unique($keep));
-                if(!$mainCandidates && empty($old['image'])) throw new RuntimeException('Upload a cover image for this product.');
+                if(!$mainCandidates && empty($old['image']) && !$removeCover) throw new RuntimeException('Upload a cover image for this product.');
                 if(1+count($keep)+count($galleryCandidates)>PRODUCT_IMAGE_LIMIT) {
                     throw new RuntimeException('Use at most '.PRODUCT_IMAGE_LIMIT.' photos per product, including its cover. Remove a gallery photo before adding another.');
                 }
                 $main=product_store_uploads($mainCandidates,$created);
                 $gallery=product_store_uploads($galleryCandidates,$created);
                 $saved=array_replace($old,$product);
-                $saved['image']=$main[0]??$old['image'];
+                $saved['image']=$main[0]??($removeCover?'':($old['image']??''));
                 $saved['images']=array_merge($keep,$gallery);
                 if($index===null) $catalog[]=$saved; else $catalog[$index]=$saved;
                 return $catalog;

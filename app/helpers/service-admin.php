@@ -53,7 +53,8 @@ function save_service_action(string $action,array $post,array $files,array &$cre
     $images=$action==='save_service'?product_upload_candidates(product_upload_file_list($files['main_image']??[])):[];
     if(count($images)>1) throw new RuntimeException('Choose one service image.');
 
-    update_site_content(static function(array $latest) use($action,$version,$index,$service,$images,&$created): array {
+    $removeImage=($post['remove_image']??'')==='1';
+    update_site_content(static function(array $latest) use($action,$version,$index,$service,$images,$removeImage,&$created): array {
         $services=$latest['services'];
         if(!hash_equals(catalog_version($services),$version)) {
             throw new RuntimeException('The services list changed in another window. Reload this page before saving.');
@@ -66,7 +67,7 @@ function save_service_action(string $action,array $post,array $files,array &$cre
         } elseif($action==='save_service') {
             $previous=$index===null?[]:$services[$index];
             $uploaded=$images?product_store_uploads($images,$created):[];
-            $updated=array_replace($previous,$service,['image'=>$uploaded[0]??$previous['image']??'']);
+            $updated=array_replace($previous,$service,['image'=>$uploaded[0]??($removeImage?'':($previous['image']??''))]);
             if($index===null) $services[]=$updated;
             else $services[$index]=$updated;
         } else {

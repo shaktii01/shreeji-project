@@ -53,6 +53,7 @@ if($postedAction==='save_service_headings') {
                     <input type="file" name="main_image" id="cover-input" aria-label="Choose service image" accept="image/jpeg,image/png,image/webp">
                     <span class="replace-photo">Choose service image</span>
                 </label>
+                <?php if($existingImage!==''): ?><label class="hero-toggle"><span>Remove current service image</span><input type="checkbox" name="remove_image" value="1"><i aria-hidden="true"></i></label><?php endif ?>
                 <p class="field-hint" id="cover-filename"><?= $existingImage!==''?'The current photo stays until you replace it.':'If you skip the upload, the site uses its default image.' ?></p>
             </section>
         </div>
