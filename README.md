@@ -26,14 +26,14 @@ Official hPanel instructions are available for [uploading a PHP website](https:/
 
    The installer creates the tables, imports existing `app/data/content.json` and `app/data/admin.json` if present, and otherwise seeds the site content. It never replaces existing MySQL content or an existing admin account. Run it again safely after deployment if needed.
 
-4. Open `/login`. Sign in with the configured administrator email and password. For a new installation, enter the private setup key, an administrator email and a password with 12 to 72 characters. Imported password-only accounts must have an email assigned before signing in. Run the installer to add the email column when upgrading an older database.
+4. For a new installation, create the first administrator from the project folder with `php database/create-admin.php`. The command prompts for an email and a password of 8 to 72 characters. Then sign in at `/login`. Imported password-only accounts must have an email assigned before signing in. Run the installer to add the email column when upgrading an older database.
 5. Ensure PHP can write to `app/uploads/`. Database content and password hashes are stored in MySQL; uploaded image files are stored in this protected directory and served by `assets/uploads.php`.
 
 The project automatically loads `.env` for web requests and CLI commands, including the database installer. Server environment variables take priority over `.env`; both take priority over the optional legacy `app/config/database.local.php`. `.env.example` contains no private setup key and can be committed. Never publish or commit your real `.env`.
 
 Additional connected settings are `APP_URL` (leave empty to detect the current host), `APP_TIMEZONE`, `APP_DEBUG`, `ADMIN_SESSION_LIFETIME`, `ADMIN_LOGIN_MAX_ATTEMPTS`, `ADMIN_LOGIN_WINDOW_SECONDS`, `UPLOAD_MAX_BYTES`, and `UPLOAD_MAX_PIXELS`. Limits are validated on startup. PHP's own `upload_max_filesize` and `post_max_size` can impose lower upload limits. `APP_URL`, when specified, must be a root origin such as `http://localhost:8000`; the site's existing absolute asset links require a web root or virtual host rather than a subfolder deployment.
 
-For a fresh database, use either the phpMyAdmin import or the PHP installer. After importing, point `.env` to the same database and open `/login` to create the first administrator with `DB_SETUP_KEY`. The database username and password go in `.env`. The email and password you create at `/login` are your dashboard credentials.
+For a fresh database, use either the phpMyAdmin import or the PHP installer. After importing, point `.env` to the same database and run `php database/create-admin.php` to create the first administrator. `DB_SETUP_KEY` must be set in `.env`; the command prompts for the administrator email and password. The database username and password go in `.env`. The email and password you enter in the command are your dashboard credentials.
 
 Use the PHP installer to upgrade an existing database or migrate legacy JSON files. Back up the database and JSON files before upgrading.
 

@@ -20,7 +20,7 @@ function heading(string $eyebrow,string $title,string $accent,string $desc): voi
     </div>
     <?php if($products): ?>
       <div class="catalog-toolbar">
-        <label class="catalog-search"><span aria-hidden="true">⌕</span>
+        <label class="catalog-search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
           <input id="catalog-search" type="search" placeholder="<?= e(cms_text('products', 'placeholder_da5e48d97cea')) ?>" aria-label="<?= e(cms_text('products', 'aria-label_efab2803a994')) ?>">
         </label>
         <div class="catalog-filters" role="group" aria-label="<?= e(cms_text('products', 'aria-label_f5a1a760a9b5')) ?>">
