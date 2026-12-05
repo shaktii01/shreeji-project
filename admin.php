@@ -147,6 +147,29 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
                 return $latest;
             });
             catalog_redirect(match($action){'add_category'=>'Category created.','rename_category'=>'Category updated.','delete_category'=>'Category deleted.'});
+        } elseif(in_array($action,['delete_selected_products','delete_all_products'],true)) {
+            $version=product_form_value($_POST,'version');
+            $deleteAll=$action==='delete_all_products';
+            $rawIndexes=$_POST['product_indexes']??[];
+            if(!$deleteAll && (!is_array($rawIndexes) || !$rawIndexes)) throw new RuntimeException('Select at least one product to delete.');
+            $indexes=[];
+            if(!$deleteAll) {
+                foreach($rawIndexes as $rawIndex) {
+                    if(!is_string($rawIndex) || !ctype_digit($rawIndex)) throw new RuntimeException('The selected product list is invalid. Reload and try again.');
+                    $indexes[(int)$rawIndex]=true;
+                }
+            }
+            product_catalog_mutate($version,static function(array $catalog) use($deleteAll,$indexes): array {
+                if($deleteAll) return [];
+                $positions=array_keys($indexes);
+                foreach($positions as $position) {
+                    if(!array_key_exists($position,$catalog)) throw new RuntimeException('A selected product no longer exists. Reload the catalog and try again.');
+                }
+                rsort($positions,SORT_NUMERIC);
+                foreach($positions as $position) array_splice($catalog,$position,1);
+                return $catalog;
+            });
+            catalog_redirect($deleteAll?'All products deleted.':count($indexes).' selected '.(count($indexes)===1?'product':'products').' deleted.');
         } elseif(in_array($action,['save_product','delete_product'],true)) {
             $rawIndex=product_form_value($_POST,'product_index');
             if($rawIndex!=='' && !ctype_digit($rawIndex)) throw new RuntimeException('This product could not be found.');

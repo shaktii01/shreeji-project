@@ -38,12 +38,20 @@
                 <select id="sort-products" aria-label="Sort products"><option value="default">Catalog order</option><option value="az">Name: A to Z</option><option value="za">Name: Z to A</option></select>
             </div>
         </div>
+        <div class="catalog-bulk-actions" role="group" aria-label="Bulk product actions">
+            <span class="bulk-selection-count"><strong id="selected-product-count">0</strong> selected</span>
+            <div>
+                <button class="btn secondary" type="button" id="delete-selected-products" disabled><?= dash_icon('trash') ?> Delete selected</button>
+                <button class="btn bulk-delete-all" type="button" id="delete-all-products"><?= dash_icon('trash') ?> Delete all <?= count($products) ?></button>
+            </div>
+        </div>
         <div class="table-scroll">
             <table class="products-table">
-                <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Pricing</th><th scope="col">Status</th><th scope="col" class="actions-column">Actions</th></tr></thead>
+                <thead><tr><th scope="col" class="select-column"><input type="checkbox" id="select-visible-products" aria-label="Select all products on this page"></th><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Pricing</th><th scope="col">Status</th><th scope="col" class="actions-column">Actions</th></tr></thead>
                 <tbody id="product-rows">
                     <?php foreach($products as $i=>$p): ?>
                         <tr data-product-row data-name="<?= e($p['name']) ?>" data-category="<?= e($p['type']) ?>" data-search="<?= e($p['name'].' '.$p['type'].' '.$p['price']) ?>">
+                            <td class="select-cell"><input type="checkbox" name="product_indexes[]" value="<?= $i ?>" form="bulk-delete-form" data-product-select aria-label="Select <?= e($p['name']) ?>"></td>
                             <td><a class="table-product" href="/admin.php?edit=<?= $i ?>"><span class="product-thumb"><img src="<?= e(asset_image_url($p['image'])) ?>" alt="" loading="lazy"></span><span><strong><?= e($p['name']) ?></strong><?php if($p['capacity'] || $p['tag']): ?><small><?= e($p['capacity']?:$p['tag']) ?></small><?php endif ?></span></a></td>
                             <td><span class="category-text"><?= e($p['type']?:'Uncategorised') ?></span></td>
                             <td><span class="price-text">Price on request</span></td>
@@ -76,5 +84,16 @@
         <span class="delete-symbol"><?= dash_icon('trash') ?></span>
         <h2>Delete this product?</h2><p><strong id="delete-name"></strong> will be removed from your website.</p>
         <div class="dialog-actions"><button type="button" class="btn secondary" id="cancel-delete">Keep product</button><button class="btn destructive">Delete product</button></div>
+    </form>
+</dialog>
+<dialog id="bulk-delete-dialog" class="delete-dialog bulk-delete-dialog">
+    <form id="bulk-delete-form" method="post" action="/admin.php">
+        <?php csrf_input() ?>
+        <input type="hidden" name="action" id="bulk-delete-action" value="delete_selected_products">
+        <input type="hidden" name="version" value="<?= e($version) ?>">
+        <span class="delete-symbol"><?= dash_icon('trash') ?></span>
+        <h2 id="bulk-delete-title">Delete selected products?</h2>
+        <p id="bulk-delete-message" class="bulk-delete-message"></p>
+        <div class="dialog-actions"><button type="button" class="btn secondary" id="cancel-bulk-delete">Keep products</button><button class="btn destructive" id="confirm-bulk-delete">Delete products</button></div>
     </form>
 </dialog>
