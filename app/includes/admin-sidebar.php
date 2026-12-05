@@ -37,9 +37,9 @@ $adminNavigation=[
                 <?php endforeach ?>
             </div>
         <?php endforeach ?>
+        <form class="sidebar-bottom" method="post" action="/admin.php">
+            <?php csrf_input() ?>
+            <button class="sign-out" name="action" value="logout"><?= dash_icon('logout') ?> <span>Sign out</span></button>
+        </form>
     </nav>
-    <form class="sidebar-bottom" method="post" action="/admin.php">
-        <?php csrf_input() ?>
-        <button class="sign-out" name="action" value="logout"><?= dash_icon('logout') ?> <span>Sign out</span></button>
-    </form>
 </aside>
