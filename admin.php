@@ -116,7 +116,7 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
             hero_save(product_form_value($_POST,'hero_version'),$heroDraft,$heroImages,$created);
             catalog_redirect('Homepage hero updated. Your changes are live.','/admin.php?section=hero');
         } elseif($action==='import_products') {
-            $count=product_import($_FILES,product_form_value($_POST,'version'),$products,$created);
+            $count=product_import($_FILES,product_form_value($_POST,'version'),$products);
             catalog_redirect($count===1?'1 product imported and published.':$count.' products imported and published.');
         } elseif(in_array($action,['add_category','rename_category','delete_category'],true)) {
             $name=trim(product_form_value($_POST,'category_name'));

@@ -6,7 +6,6 @@ const PRODUCT_IMPORT_COLUMNS = [
     'warranty','ideal_for','features','specs','slug',
 ];
 const PRODUCT_SHEET_BYTES = 4 * 1024 * 1024;
-const PRODUCT_PHOTO_ZIP_BYTES = 48 * 1024 * 1024;
 
 final class ProductImportValidation extends RuntimeException {
     public function __construct(public readonly array $issues) {
@@ -109,84 +108,19 @@ function product_import_headers(array $cells): array {
         if(in_array($key,$headers,true)) throw new RuntimeException('The column “'.$label.'” appears more than once.');
         $headers[$index]=$key;
     }
-    if(array_diff(['name','category','image_1'],$headers)) throw new RuntimeException('Add the required name, category and image_1 columns to the first row.');
+    if(array_diff(['name','category'],$headers)) throw new RuntimeException('Add the required name and category columns to the first row.');
     return $headers;
 }
 
-/** Index by basename so archives created by Finder or Explorer can contain a photo folder. */
-function product_import_zip_entries(ZipArchive $zip): array {
-    if($zip->numFiles>1000) throw new RuntimeException('Put only the photos for this import in the ZIP.');
-    $entries=[];
-    for($i=0;$i<$zip->numFiles;$i++) {
-        $entry=$zip->statIndex($i);
-        $path=$entry['name'];
-        $file=basename($path);
-        if(str_ends_with($path,'/') || str_starts_with($path,'__MACOSX/') || str_starts_with($file,'.')) continue;
-        if(!preg_match('/\.(jpe?g|png|webp)$/i',$file)) continue;
-        $key=strtolower($file);
-        if(isset($entries[$key])) throw new RuntimeException('The photo ZIP has more than one file named “'.$file.'”. Use unique filenames.');
-        $entries[$key]=$entry;
-    }
-    return $entries;
-}
-
-function product_import_photo(string $name,?ZipArchive $zip,array $entries,array &$media,array &$temporary): string {
-    if(!preg_match('~^(?:uploads/)?[^/\\\\:\x00-\x1F]{1,180}\.(?:jpe?g|png|webp)$~iu',$name)) {
-        throw new RuntimeException('Use a JPG, PNG or WebP filename for each photo.');
-    }
-    if(str_starts_with($name,'uploads/')) {
-        if(preg_match('~^uploads/image-[a-f0-9]{24}\.(jpg|png|webp)$~D',$name) && is_file(dirname(__DIR__).'/'.$name)) return $name;
-        throw new RuntimeException('Existing photo “'.$name.'” could not be found.');
-    }
-    $key=strtolower($name);
-    if(!isset($entries[$key])) {
-        if(is_file(dirname(__DIR__,2).'/assets/images/'.$name)) return $name;
-        throw new RuntimeException('Photo “'.$name.'” could not be found. Include it in the photo ZIP.');
-    }
-    if(isset($media[$key])) return '@'.$key;
-
-    $entry=$entries[$key];
-    if($entry['size']<1 || $entry['size']>UPLOAD_MAX_BYTES) throw new RuntimeException('Photo “'.$name.'” exceeds the per-image size limit or is empty.');
-    $expanded=array_sum(array_column($media,'size'))+$entry['size'];
-    if($expanded>PRODUCT_PHOTO_ZIP_BYTES) throw new RuntimeException('The extracted photos exceed 48 MB. Import the catalog in smaller batches.');
-    $path=tempnam(sys_get_temp_dir(),'shreeji-photo-');
-    if($path===false) throw new RuntimeException('The photo could not be staged. Try again.');
-    $temporary[]=$path;
-    $input=$zip->getStream($entry['name']);
-    if($input===false) throw new RuntimeException('Photo “'.$name.'” could not be read from the ZIP.');
-    $output=fopen($path,'wb');
-    if($output===false) { fclose($input); throw new RuntimeException('The photo could not be staged. Try again.'); }
-    try {
-        $bytes=stream_copy_to_stream($input,$output,UPLOAD_MAX_BYTES+1);
-    } finally {
-        fclose($input);
-        fclose($output);
-    }
-    if($bytes!==$entry['size']) throw new RuntimeException('Photo “'.$name.'” could not be read completely.');
-    $media[$key]=['tmp'=>$path,'extension'=>product_image_extension($path),'size'=>$bytes,'from_archive'=>true];
-    return '@'.$key;
-}
-
-function product_import(array $files,string $version,array $catalog,array &$created): int {
+function product_import(array $files,string $version,array $catalog): int {
     $sheet=$files['catalog_sheet']??[];
     $sheetPath=product_import_upload($sheet,PRODUCT_SHEET_BYTES,'spreadsheet');
     $extension=strtolower(pathinfo($sheet['name'],PATHINFO_EXTENSION));
-    $photoFile=$files['photo_zip']??[];
-    $zip=null;
-    $entries=$media=$temporary=$batch=$issues=[];
+    $batch=$issues=[];
     $headers=[];
     $usedSlugs=[];
     foreach($catalog as $index=>$product) $usedSlugs[product_slug($product,$index)]=true;
 
-    try {
-        if(($photoFile['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE) {
-            if(!class_exists(ZipArchive::class)) throw new RuntimeException('Photo ZIP support requires the PHP zip extension.');
-            $photoPath=product_import_upload($photoFile,PRODUCT_PHOTO_ZIP_BYTES,'photo ZIP');
-            $archive=new ZipArchive();
-            if($archive->open($photoPath,ZipArchive::RDONLY)!==true) throw new RuntimeException('The photo ZIP could not be opened.');
-            $zip=$archive;
-            $entries=product_import_zip_entries($zip);
-        }
         $rowCount=0;
         foreach(product_import_rows($sheetPath,$extension) as $row=>$cells) {
             if($row===1) {
@@ -208,15 +142,8 @@ function product_import(array $files,string $version,array $catalog,array &$crea
                 $source['type']=$source['category']??'';
                 $product=product_from_form($source);
                 if(isset($usedSlugs[$product['slug']])) throw new RuntimeException('Product URL “'.$product['slug'].'” already exists or is repeated in this file.');
-                if(empty($source['image_1'])) throw new RuntimeException('Enter a cover photo in image_1.');
-                $photos=[];
-                foreach(['image_1','image_2','image_3'] as $field) {
-                    if(empty($source[$field])) continue;
-                    $photos[]=product_import_photo($source[$field],$zip,$entries,$media,$temporary);
-                }
-                if(count($photos)!==count(array_unique($photos))) throw new RuntimeException('Use a different photo filename in each image column.');
-                $product['image']=array_shift($photos);
-                $product['images']=$photos;
+                $product['image']='';
+                $product['images']=[];
                 $batch[]=$product;
                 $usedSlugs[$product['slug']]=true;
             } catch(RuntimeException $error) {
@@ -227,20 +154,10 @@ function product_import(array $files,string $version,array $catalog,array &$crea
         if($issues) throw new ProductImportValidation($issues);
         if(!$batch) throw new RuntimeException('The spreadsheet has no product rows.');
 
-        product_catalog_mutate($version,static function(array $latest) use($batch,$media,&$created): array {
+        product_catalog_mutate($version,static function(array $latest) use($batch): array {
             product_require_capacity($latest,count($batch));
-            $stored=array_combine(array_keys($media),product_store_uploads(array_values($media),$created));
-            $resolve=static fn(string $image): string=>str_starts_with($image,'@')? $stored[substr($image,1)] : $image;
-            foreach($batch as $product) {
-                $product['image']=$resolve($product['image']);
-                $product['images']=array_map($resolve,$product['images']);
-                $latest[]=$product;
-            }
+            foreach($batch as $product) $latest[]=$product;
             return $latest;
         });
         return count($batch);
-    } finally {
-        if($zip) $zip->close();
-        foreach($temporary as $path) unlink($path);
-    }
 }

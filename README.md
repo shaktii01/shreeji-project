@@ -10,7 +10,7 @@ PHP 8.2+ website with administrator sign-in at `/login` and a MySQL-backed dashb
 4. In `public_html`, duplicate `.env.example` as `.env`. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` from hPanel. Copy the full database and user names, including any account prefix. Set `DB_SETUP_KEY` to a private random value from your password manager and keep `APP_DEBUG=false`.
 5. Open `https://your-domain/login`, enter your setup key and create your administrator account. Open the homepage and `/products/`, then sign into `/admin.php` to verify the catalog. You can clear `DB_SETUP_KEY` once the admin account is created.
 
-The package includes upload settings for a spreadsheet up to 4 MB and a photo ZIP up to 48 MB. If the host enforces smaller limits, use hPanel to set `upload_max_filesize` to at least `48M` and `post_max_size` to at least `54M`, or upload smaller batches.
+The package includes upload settings for product spreadsheets up to 4 MB. Product photos can be added later from each product's editor.
 
 Official hPanel instructions are available for [uploading a PHP website](https://www.hostinger.com/support/1583289-how-to-manually-transfer-a-website-from-another-provider-to-hostinger/), [importing the database](https://www.hostinger.com/support/1864324-how-to-upload-and-set-up-your-database-at-hostinger/) and [setting PHP options](https://www.hostinger.com/support/4667515-how-to-manage-php-extensions-and-options-in-hostinger/).
 
@@ -51,7 +51,7 @@ Sign in at `/login` and open the dashboard at `/admin.php` to manage products, s
 - Replace cover photos, keep or remove existing gallery photos, and delete products through a confirmation dialog.
 - Open the corresponding public product page directly from the dashboard.
 
-Choose **Bulk import** to download the template and add multiple products using CSV, XLSX or XLS. The first sheet must have one header row and one row per product. Fill in `name`, `category` and `image_1`, with `image_2` and `image_3` available for extra photos. Upload a ZIP containing the exact photo filenames from the sheet. Existing website images may also be referenced by filename. Enter plain values in Excel and use separate lines for features and for specifications in `Label: Value` format. The importer identifies errors by row and publishes the batch only after all rows pass validation and the catalog has enough slots.
+Choose **Bulk import** to download the template and add multiple products using CSV, XLSX or XLS. The first sheet must have one header row and one row per product. Fill in `name` and `category`; image columns are optional, and any image filenames in the sheet are ignored during import. Upload photos manually later from each product's editor. Enter plain values in Excel and use separate lines for features and for specifications in `Label: Value` format. The importer identifies errors by row and publishes the batch only after all rows pass validation and the catalog has enough slots.
 
 Saved products appear on the website immediately. The broad website configuration menus remain removed. A focused Homepage hero editor is available alongside Products. Existing website content remains intact in MySQL.
 

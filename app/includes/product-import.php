@@ -15,8 +15,7 @@
                 <input type="hidden" name="action" value="import_products">
                 <input type="hidden" name="version" value="<?= e($version) ?>">
                 <label class="field file-field"><span>Product spreadsheet <b>*</b></span><input type="file" name="catalog_sheet" accept=".csv,.xlsx,.xls" required><small>CSV, XLSX or XLS · up to 4 MB</small></label>
-                <label class="field file-field"><span>Product photos <small>ZIP</small></span><input type="file" name="photo_zip" accept=".zip"><small>Bundle the matching images together · up to 48 MB</small></label>
-                <p class="field-hint">The products go live once every row passes validation.</p>
+                <p class="field-hint">Photos are optional during import. Add them later by editing each product.</p>
                 <div class="panel-actions"><button class="btn primary" type="submit"><?= dash_icon('check') ?> Import and publish</button></div>
             </form>
         <?php else: ?>
@@ -27,8 +26,8 @@
         <div class="panel-heading"><span class="panel-icon"><?= dash_icon('box') ?></span><h2>Prepare your spreadsheet</h2></div>
         <ol>
             <li>Open the template in Excel or a spreadsheet app and replace the example with one row per product.</li>
-            <li>Fill in <code>name</code>, <code>category</code> and <code>image_1</code>. Add <code>image_2</code> and <code>image_3</code> for gallery photos.</li>
-            <li>Use matching JPG, PNG or WebP filenames and include those photos in the ZIP. Each photo can be up to <?= round(UPLOAD_MAX_BYTES/1000000,1) ?> MB.</li>
+            <li>Fill in <code>name</code> and <code>category</code>. Image columns are optional; leave them blank and add photos later from each product editor.</li>
+            <li>To add photos manually, open a product in the catalog and upload a cover image and optional gallery images. Each image can be up to <?= round(UPLOAD_MAX_BYTES/1000000,1) ?> MB.</li>
             <li>Save the spreadsheet as CSV, XLSX or XLS. For an Excel workbook, put the product rows on the first sheet.</li>
         </ol>
     </section>
