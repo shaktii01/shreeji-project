@@ -221,7 +221,22 @@
 }
 .float-call-icon { background: transparent; }
 .float-call-icon svg { width: 19px; height: 19px; }
-.float-call-copy, .float-call-arrow { display: none; }
+.float-call-copy { display: grid; }
+.float-call-arrow { display: none; }
+.floating-actions .float-call-pill {
+  width: auto;
+  min-width: 220px;
+  height: 56px;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+}
+.float-call-copy strong { font-size: 14px; }
+.hero-whatsapp-button { display: inline-flex; align-items: center; gap: 8px; background: #e9f7f0; color: #147246; }
+.hero-whatsapp-button:hover { background: #d7efe4; }
+.hero-whatsapp-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hero-whatsapp-button svg path+path { fill: currentColor; stroke: none; }
 body:has(input:focus, textarea:focus, select:focus) .floating-actions {
   visibility: hidden;
   pointer-events: none;
@@ -229,6 +244,12 @@ body:has(input:focus, textarea:focus, select:focus) .floating-actions {
 
 @media (min-width: 1320px) {
   .floating-actions { flex-direction: column; right: 20px; bottom: 20px; }
+}
+
+@media (max-width: 600px) {
+  .floating-actions .float-call-pill { min-width: 196px; height: 52px; }
+  .float-call-copy strong { font-size: 12px; }
+  .hero-ctas { flex-wrap: wrap; }
 }
 
 @media (min-width: 1061px) {
