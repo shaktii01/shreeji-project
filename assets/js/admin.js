@@ -14,7 +14,7 @@
       if (event.target.closest('a')) setMenu(false);
     });
     document.addEventListener('click', event => {
-      if (!sidebar.contains(event.target)) setMenu(false);
+      if (!sidebar.contains(event.target) || (event.target === sidebar && sidebar.hasAttribute('data-nav-open'))) setMenu(false);
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && sidebar.hasAttribute('data-nav-open')) {
