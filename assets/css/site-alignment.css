@@ -691,3 +691,90 @@ body:has(input:focus, textarea:focus, select:focus) .floating-actions {
 
   .site-header .brand-name small::before { display: none; }
 }
+
+@media (min-width: 691px) {
+  .page-products .catalog-section .catalog-toolbar {
+    max-width: 76rem;
+    gap: 14px;
+    padding: 18px 22px;
+    border-radius: 18px;
+  }
+
+  .page-products .catalog-section .catalog-search {
+    width: min(100%, 48rem);
+    min-height: 52px;
+    padding: 12px 16px;
+    border-radius: 12px;
+  }
+
+  .page-products .catalog-section .catalog-search input {
+    font-size: .96rem;
+  }
+
+  .page-products .catalog-section .catalog-filters {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    overflow: visible;
+    padding: 2px 0 0;
+    scrollbar-width: none;
+  }
+
+  .page-products .catalog-section .catalog-filters::-webkit-scrollbar { display: none; }
+
+  .page-products .catalog-section .catalog-filters::before {
+    content: "Shop by category";
+    flex: 0 0 100%;
+    margin: 1px 0 2px;
+    color: #718698;
+    font-size: .68rem;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .page-products .catalog-section .catalog-filters button {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #e1eaf0;
+    border-radius: 999px;
+    background: #f7fafc;
+    color: #39566b;
+    font-size: .78rem;
+    font-weight: 650;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+
+  .page-products .catalog-section .catalog-filters button:hover {
+    transform: translateY(-1px);
+    border-color: #b8d4e5;
+    background: #eef6fb;
+    color: #14577c;
+  }
+
+  .page-products .catalog-section .catalog-filters button.active {
+    border-color: #146a98;
+    background: linear-gradient(135deg, #1679ad, #10577f);
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(16, 87, 127, .2), inset 0 1px rgba(255, 255, 255, .18);
+  }
+
+  .page-products .catalog-section .catalog-filters button span {
+    min-width: 19px;
+    height: 19px;
+    margin-left: 5px;
+    padding-inline: 5px;
+    border-radius: 999px;
+    background: #e6eff4;
+    color: #5b7588;
+    font-size: .65rem;
+  }
+
+  .page-products .catalog-section .catalog-filters button.active span {
+    background: rgba(255, 255, 255, .2);
+    color: #fff;
+  }
+
+  .page-products .product-grid { gap: 20px; }
+}

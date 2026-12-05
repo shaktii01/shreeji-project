@@ -19,12 +19,10 @@ $galleryLimit=PRODUCT_IMAGE_LIMIT-1;
     <div class="form-layout">
         <div class="form-main">
             <section class="panel form-panel">
-                <div class="panel-heading"><span class="panel-icon"><?= dash_icon('box') ?></span><div><h2>Product details</h2><p>Name, category and pricing</p></div></div>
+                <div class="panel-heading"><span class="panel-icon"><?= dash_icon('box') ?></span><div><h2>Product details</h2><p>Name, category and product information</p></div></div>
                 <?php product_input('name','Product name',$editProduct,'e.g. Kent Grand Plus RO',true); ?>
-                <div class="field-row">
-                    <?php product_input('type','Category',$editProduct,'e.g. RO + UV',true); product_input('price','Price',$editProduct,'e.g. ₹12,999'); ?>
-                </div>
-                <p class="field-hint">Leave price blank to show “Request price”.</p>
+                <?php product_input('type','Category',$editProduct,'e.g. RO + UV',true); ?>
+                <p class="field-hint">Price is shared on request. Contact the team for a product quote.</p>
                 <div class="field-row">
                     <?php product_input('capacity','Capacity / size',$editProduct,'e.g. 8 L storage'); product_input('tag','Product badge',$editProduct,'e.g. Best seller'); ?>
                 </div>

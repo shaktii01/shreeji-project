@@ -41,7 +41,7 @@ function edit_ordered_entries(array $items,?int $index,string $operation,array $
 
 function product_from_form(array $source): array {
     $product=[];
-    foreach(['name','slug','type','capacity','price','tag','warranty','ideal_for','summary','description'] as $key) {
+    foreach(['name','slug','type','capacity','tag','warranty','ideal_for','summary','description'] as $key) {
         $product[$key]=product_form_value($source,$key);
         if(strlen($product[$key])>($key==='description'?20000:2000)) throw new RuntimeException('The '.str_replace('_',' ',$key).' field is too long.');
     }
@@ -52,7 +52,7 @@ function product_from_form(array $source): array {
         $product['slug']=strtolower(trim((string)preg_replace('/[^a-z0-9]+/i','-',$product['name']),'-')) ?: $fallback;
     }
     if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/',$product['slug'])) throw new RuntimeException('Use lowercase letters, numbers and hyphens for the product URL.');
-    if($product['price']==='') $product['price']='Request price';
+    $product['price']='Price on request';
     $product['features']=split_list(product_form_value($source,'features'));
     $product['specs']=parse_specs(product_form_value($source,'specs'));
     if(count($product['features'])>50 || count($product['specs'])>50) throw new RuntimeException('Use up to 50 features and specifications.');

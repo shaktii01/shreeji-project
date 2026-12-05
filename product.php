@@ -50,7 +50,6 @@ require __DIR__.'/app/includes/header.php';
 <?php else: ?>
   <?php
     $galleryUrls = array_map('asset_image_url', $product['images']);
-    $isQuotePrice = ($product['price'] === '' || strcasecmp($product['price'], cms_text('product', 'text_090647400ee2')) === 0);
     $inquiryMsg = cms_text('product', 'text_18a2d938e127') . $product['name'] . ' (' . $product['type'] . ', ' . $product['capacity'] . '). Please share the best price, warranty and installation details.';
     $relatedProducts = [];
     foreach ($products as $idx => $candidate) {
@@ -108,8 +107,8 @@ require __DIR__.'/app/includes/header.php';
 
           <div class="product-price-box">
             <div>
-              <small><?= $isQuotePrice ? e(cms_text('product', 'text_afeaa4d71386')) : e(cms_text('product', 'text_7926b75f4e2d')) ?></small>
-              <strong><?= $isQuotePrice ? e(cms_text('product', 'text_3b763cca051d')) : e($product['price']) ?></strong>
+              <small>Pricing</small>
+              <strong>Price on request</strong>
             </div>
             <span class="price-box-note"><?= e(cms_text('product', 'text_42a6bc864b44')) ?></span>
           </div>

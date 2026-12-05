@@ -7,8 +7,6 @@ $cardDetails = product_details($p, (int)($productIndex ?? 0));
 $cardImages = $cardDetails['images'];
 $cardPrimaryImage = asset_image_url($cardImages[0]);
 $cardUrl = product_url($p, (int)($productIndex ?? 0));
-$cardPrice = trim($cardDetails['price']);
-$isQuotePrice = ($cardPrice === '' || strcasecmp($cardPrice, cms_text('product-card', 'text_090647400ee2')) === 0);
 $inquiryMessage = cms_text('product-card', 'text_18a2d938e127') . $cardDetails['name'] . ' (' . $cardDetails['type'] . '). Please share price and availability.';
 ?>
 <article class="product-card"
@@ -32,13 +30,8 @@ $inquiryMessage = cms_text('product-card', 'text_18a2d938e127') . $cardDetails['
     <h3><a href="<?= e($cardUrl) ?>"><?= e($cardDetails['name']) ?></a></h3>
     <p class="product-summary"><?= e($cardDetails['summary']) ?></p>
     <div class="product-price-row">
-      <?php if($isQuotePrice): ?>
-        <strong><?= e(cms_text('product-card', 'text_0c512d4b99db')) ?></strong>
-        <span><?= e(cms_text('product-card', 'text_ce533ea49839')) ?></span>
-      <?php else: ?>
-        <strong><?= e($cardPrice) ?></strong>
-        <span><?= e(cms_text('product-card', 'text_8adf569f8224')) ?></span>
-      <?php endif ?>
+      <strong>Price on request</strong>
+      <span><?= e(cms_text('product-card', 'text_ce533ea49839')) ?></span>
     </div>
     <div class="product-actions">
       <a class="button-inquiry" href="<?= e(wa($inquiryMessage)) ?>" target="_blank" rel="noopener noreferrer">

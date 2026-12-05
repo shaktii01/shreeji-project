@@ -40,13 +40,13 @@
         </div>
         <div class="table-scroll">
             <table class="products-table">
-                <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Price</th><th scope="col">Status</th><th scope="col" class="actions-column">Actions</th></tr></thead>
+                <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Pricing</th><th scope="col">Status</th><th scope="col" class="actions-column">Actions</th></tr></thead>
                 <tbody id="product-rows">
                     <?php foreach($products as $i=>$p): ?>
                         <tr data-product-row data-name="<?= e($p['name']) ?>" data-category="<?= e($p['type']) ?>" data-search="<?= e($p['name'].' '.$p['type'].' '.$p['price']) ?>">
                             <td><a class="table-product" href="/admin.php?edit=<?= $i ?>"><span class="product-thumb"><img src="<?= e(asset_image_url($p['image'])) ?>" alt="" loading="lazy"></span><span><strong><?= e($p['name']) ?></strong><?php if($p['capacity'] || $p['tag']): ?><small><?= e($p['capacity']?:$p['tag']) ?></small><?php endif ?></span></a></td>
                             <td><span class="category-text"><?= e($p['type']?:'Uncategorised') ?></span></td>
-                            <td><span class="price-text"><?= e($p['price']?:'Request price') ?></span></td>
+                            <td><span class="price-text">Price on request</span></td>
                             <td><span class="published-badge"><i></i> Published</span></td>
                             <td><div class="row-actions">
                                 <a class="icon-button" href="/admin.php?edit=<?= $i ?>" aria-label="Edit <?= e($p['name']) ?>" title="Edit"><?= dash_icon('edit') ?></a>

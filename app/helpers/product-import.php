@@ -18,8 +18,9 @@ function product_import_template(): never {
     header('Content-Disposition: attachment; filename="shree-ji-product-template.csv"');
     $stream=fopen('php://output','wb');
     fwrite($stream,"\xEF\xBB\xBF");
-    fputcsv($stream,PRODUCT_IMPORT_COLUMNS,',','"','');
-    fputcsv($stream,['Example Water Purifier','RO + UV','example-cover.jpg','','','₹9,999','8 L','','','',
+    $templateColumns=array_values(array_diff(PRODUCT_IMPORT_COLUMNS,['price']));
+    fputcsv($stream,$templateColumns,',','"','');
+    fputcsv($stream,['Example Water Purifier','RO + UV','example-cover.jpg','','','8 L','','','',
         '1 year','Homes',"RO + UV\n8 L storage","Capacity: 8 L\nTechnology: RO + UV",''],',','"','');
     fclose($stream);
     exit;
