@@ -361,8 +361,8 @@ button:disabled { opacity: .55; }
   .field-row, .hero-editor-fields .field-row { grid-template-columns: 1fr; gap: 12px; }
 }
 
-/* Consistent small-screen workspace */
-@media (max-width: 650px) {
+/* Compact layouts follow available workspace width, including docked DevTools. */
+@media (max-width: 850px) {
   :root { --dashboard-gutter: 16px; --panel-padding: 17px; --layout-gap: 14px; }
   .dashboard, .workspace, .main-content { min-width: 0; }
   .sidebar { padding: 10px 16px; }
@@ -395,6 +395,8 @@ button:disabled { opacity: .55; }
   .catalog-toolbar .filter-controls { flex-wrap: wrap; }
   .search-field input, .filter-controls select { min-height: 46px; font-size: .9375rem; }
   .products-table tr { gap: 12px 10px; padding: 16px var(--panel-padding); }
+  .products-table td.select-cell { grid-column: 1 / -1; display: block; }
+  .products-table td:first-child.select-cell { width: auto; padding-left: 0; }
   .products-table td:nth-child(2)::before, .products-table td:nth-child(3)::before { margin-bottom: 5px; font-size: .6875rem; letter-spacing: .04em; }
   .category-text, .price-text { font-size: .875rem; }
   .published-badge { font-size: .75rem; }
@@ -439,6 +441,9 @@ button:disabled { opacity: .55; }
   .category-chip { min-width: 0; }
   .alert { border-radius: 11px; font-size: .875rem; }
   .workspace-footer { margin-top: 17px; padding: 12px 0 8px; font-size: .75rem; }
+  .catalog-bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-inline: var(--panel-padding); }
+  .catalog-bulk-actions > div { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
+  .catalog-bulk-actions .btn { flex: 1 1 10rem; min-width: 0; min-height: 44px; white-space: normal; }
 }
 @media (max-width: 390px) {
   :root { --dashboard-gutter: 13px; --panel-padding: 14px; }
