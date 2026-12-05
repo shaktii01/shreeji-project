@@ -360,3 +360,94 @@ button:disabled { opacity: .55; }
   .admin-wordmark strong { font-size: 1.2rem; }
   .field-row, .hero-editor-fields .field-row { grid-template-columns: 1fr; gap: 12px; }
 }
+
+/* Consistent small-screen workspace */
+@media (max-width: 650px) {
+  :root { --dashboard-gutter: 16px; --panel-padding: 17px; --layout-gap: 14px; }
+  .dashboard, .workspace, .main-content { min-width: 0; }
+  .sidebar { padding: 10px 16px; }
+  .sidebar-header { min-height: 44px; }
+  .admin-wordmark { gap: 2px; }
+  .admin-wordmark strong { font-size: 1.22rem; }
+  .admin-wordmark span { font-size: .57rem; }
+  .admin-nav-toggle { min-height: 42px; padding-inline: 12px; border: 1px solid #ffffff28; }
+  .topbar-inner { min-height: 54px; gap: 10px; }
+  .breadcrumb, .topbar-link { font-size: .8125rem; }
+  .topbar-link { min-height: 42px; gap: 4px; }
+  .main-content { padding-top: 22px; padding-bottom: 18px; }
+  .page-heading { align-items: flex-start; gap: 10px 12px; margin-bottom: 17px; }
+  .page-heading > div:first-child { flex-basis: 100%; }
+  .page-heading h1 { font-size: clamp(1.5rem, 7vw, 1.85rem); line-height: 1.18; }
+  .page-heading p { max-width: 52ch; margin-top: 6px; font-size: .875rem; line-height: 1.5; }
+  .page-actions { width: 100%; }
+  .page-heading > .btn, .page-actions .btn { min-height: 44px; font-size: .875rem; }
+  .panel, .stat-card { border-radius: 13px; }
+  .panel-heading { gap: 8px; margin-bottom: 15px; }
+  .panel-heading h2, .catalog-heading h2 { font-size: 1rem; line-height: 1.35; }
+  .panel-heading p, .catalog-heading p { font-size: .8125rem; line-height: 1.5; }
+  .stats-grid { align-items: stretch; gap: 9px; margin-bottom: 15px; }
+  .stat-card { min-height: 100px; padding: 13px; gap: 5px; }
+  .stat-card strong { margin: 5px 0 2px; font-size: 1.45rem; }
+  .stat-card span:not(.stat-icon) { font-size: .75rem; line-height: 1.35; white-space: normal; }
+  .stat-card small { font-size: .7rem; line-height: 1.4; }
+  .catalog-heading { padding: var(--panel-padding); }
+  .catalog-toolbar { gap: 10px; padding: 0 var(--panel-padding) var(--panel-padding); }
+  .catalog-toolbar .filter-controls { flex-wrap: wrap; }
+  .search-field input, .filter-controls select { min-height: 46px; font-size: .9375rem; }
+  .products-table tr { gap: 12px 10px; padding: 16px var(--panel-padding); }
+  .products-table td:nth-child(2)::before, .products-table td:nth-child(3)::before { margin-bottom: 5px; font-size: .6875rem; letter-spacing: .04em; }
+  .category-text, .price-text { font-size: .875rem; }
+  .published-badge { font-size: .75rem; }
+  .row-actions { gap: 7px; }
+  .row-actions .icon-button { width: 42px; min-width: 42px; height: 42px; min-height: 42px; }
+  .form-layout, .form-layout:has(.media-panel), .import-layout, .hero-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--layout-gap); }
+  .form-main, .form-side, .form-layout > .panel, .hero-editor-fields, .hero-preview-column { width: 100%; min-width: 0; }
+  .form-side { order: 0; }
+  .form-panel { padding: var(--panel-padding); }
+  .field, .field-label { gap: 7px; margin-top: 16px; font-size: .875rem; line-height: 1.4; }
+  .field input, .field textarea, .form-panel .field select, .hero-editor-fields .field select { min-height: 46px; padding: 10px 12px; font-size: 1rem; }
+  .field textarea { min-height: 104px; }
+  .field-hint, .field small { font-size: .78rem; line-height: 1.5; }
+  .field-row, .hero-editor-fields .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .advanced-panel { margin-top: var(--layout-gap); }
+  .advanced-panel summary { min-height: 56px; padding-inline: var(--panel-padding); }
+  .advanced-content, .hero-editor-fields .advanced-content { padding: var(--panel-padding); }
+  .upload-zone { min-height: 176px; border-radius: 11px; }
+  .upload-zone > img { height: 190px; }
+  .upload-zone .upload-prompt { padding: 18px 12px 43px; }
+  .existing-gallery, .gallery-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gallery-photo { min-width: 0; }
+  .gallery-upload { width: 100%; min-height: 46px; justify-content: center; }
+  .form-footer { position: sticky; z-index: 5; bottom: 8px; display: flex; gap: 10px; margin-top: var(--layout-gap); padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #ffffffed; box-shadow: 0 8px 28px #182d371b; backdrop-filter: blur(10px); }
+  .form-footer > span { width: auto; flex: 1 1 100%; font-size: .75rem; }
+  .form-footer > div { width: 100%; gap: 8px; }
+  .form-footer > div .btn { flex: 1 1 auto; min-height: 46px; padding-inline: 11px; font-size: .875rem; }
+  .hero-preview-column { order: 0; }
+  .hero-preview-panel { margin-bottom: 0; }
+  .hero-preview-heading { min-height: 58px; padding: 12px var(--panel-padding); }
+  .hero-preview-stage { max-height: 420px; }
+  .hero-editor-fields .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-entry-list > li { min-height: 0; padding-block: 14px; }
+  .admin-entry-list .row-actions { justify-content: flex-start; }
+  .contact-inbox-item { padding-block: 16px; }
+  .enquiry-details { grid-template-columns: minmax(0, 1fr); gap: 9px; font-size: .875rem; }
+  .enquiry-message { font-size: .875rem; line-height: 1.55; overflow-wrap: anywhere; }
+  .brand-logo-entry { grid-template-columns: 76px minmax(0, 1fr); gap: 10px; padding-block: 12px; }
+  .brand-logo-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .category-manager { padding: var(--panel-padding); }
+  .category-chip-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .category-chip { min-width: 0; }
+  .alert { border-radius: 11px; font-size: .875rem; }
+  .workspace-footer { margin-top: 17px; padding: 12px 0 8px; font-size: .75rem; }
+}
+@media (max-width: 390px) {
+  :root { --dashboard-gutter: 13px; --panel-padding: 14px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .capacity-card { grid-column: 1 / -1; }
+  .field-row, .hero-editor-fields .field-row { grid-template-columns: minmax(0, 1fr); }
+  .form-footer > div .btn { white-space: normal; }
+  .form-footer { flex-wrap: wrap; }
+  .category-chip-list { grid-template-columns: minmax(0, 1fr); }
+  .breadcrumb { gap: 6px; font-size: .75rem; }
+  .topbar-link { font-size: .75rem; }
+}
