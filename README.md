@@ -6,11 +6,7 @@ PHP 8.2+ website with administrator sign-in at `/login` and a MySQL-backed dashb
 
 1. In hPanel, open the destination PHP/HTML website and select PHP 8.3 in **PHP Configuration**. Enable `pdo_mysql`, `fileinfo`, `zip`, `mbstring`, `iconv`, `gd`, `dom`, `simplexml`, `xml`, `xmlreader` and `xmlwriter` where applicable.
 2. Upload the Hostinger ZIP through File Manager and extract it inside `public_html`. `index.php`, `.htaccess`, `.user.ini`, `app/`, `assets/`, `database/` and `vendor/` should be directly in `public_html`. The release ZIP includes `vendor/`, so Composer is already taken care of. Make sure `app/uploads/` is writable by the hosting account.
-<<<<<<< HEAD
 3. Create a MySQL database and assign a database user in hPanel. In phpMyAdmin, select that database before importing `database/schema.sql` from the unzipped package. The file creates the four application tables and seeds the starter site content.
-=======
-3. Create a MySQL database and user in hPanel. In phpMyAdmin, select the new database and import `database/schema.sql` from the unzipped package. It creates the tables and loads the starter website catalog.
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
 4. In `public_html`, duplicate `.env.example` as `.env`. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` from hPanel. Copy the full database and user names, including any account prefix. Set `DB_SETUP_KEY` to a private random value from your password manager and keep `APP_DEBUG=false`.
 5. Open `https://your-domain/login`, enter your setup key and create your administrator account. Open the homepage and `/products/`, then sign into `/admin.php` to verify the catalog. You can clear `DB_SETUP_KEY` once the admin account is created.
 

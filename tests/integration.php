@@ -78,11 +78,7 @@ try {
     [$s,$html]=request('/contact-submit.php'); check($s===405,'Contact submission endpoint accepts POST only');
     [$s,$html]=request('/?hero_preview=1'); check($s===403,'Unsaved hero preview requires authentication');
     [$s,$html]=request('/login'); $token=hidden_value($html,'csrf');
-<<<<<<< HEAD
     foreach(['save_product','delete_product','import_products','save_service','delete_service','save_service_headings','save_brands','save_brand_logo','remove_brand_logo','save_areas','save_plan','delete_plan','save_amc_section','save_review','delete_review','save_testimonial_copy','save_faq','delete_faq','save_faq_copy','save_contact_info','save','upload'] as $action) { [$s,$body]=request('/admin.php',['action'=>$action,'csrf'=>$token]); check($s===401 && !str_contains($body,'id="product-form"'),'Anonymous '.$action.' denied'); }
-=======
-    foreach(['save_product','delete_product','import_products','save_service','delete_service','save_service_headings','save_brands','save_areas','save_plan','delete_plan','save_amc_section','save_review','delete_review','save_testimonial_copy','save_faq','delete_faq','save_faq_copy','save_contact_info','save','upload'] as $action) { [$s,$body]=request('/admin.php',['action'=>$action,'csrf'=>$token]); check($s===401 && !str_contains($body,'id="product-form"'),'Anonymous '.$action.' denied'); }
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
     [$s,$html,$to]=request('/login',['action'=>'setup','csrf'=>$token,'setup_key'=>database_config()['setup_key'],'email'=>'admin@example.test','password'=>'ProductTest-493782']); check($s===303 && $to==='/admin.php','Administrator setup');
     [$s,$html]=request('/admin.php'); check($s===200 && str_contains($html,'Add your first product') && !str_contains($html,'Business &amp; page headings'),'Product-only empty dashboard');
     [$s,$html]=request('/products/');

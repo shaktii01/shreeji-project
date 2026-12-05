@@ -1,18 +1,13 @@
 <?php
 $adminNavigation=[
     'Catalog'=>[
-<<<<<<< HEAD
         ['/admin.php','Products','box',$productsPage && (!$editing || $editIndex!==null),count($products)],
-=======
-        ['/admin.php','Products','box',$productsPage && !$editing,count($products)],
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
         ['/admin.php?new=1','Add product','plus',$productsPage && $editing && $editIndex===null,null],
         ['/admin.php?section=import','Bulk import','upload',$importPage,null],
     ],
     'Website'=>[
         ['/admin.php?section=hero','Homepage hero','image',$heroPage,null],
         ['/admin.php?section=services','Services','grid',$servicesPage,null],
-<<<<<<< HEAD
         ['/admin.php?section=areas','Service areas','pin',$areasPage,null],
         ['/admin.php?section=brands','Brands','tag',$brandsPage,null],
         ['/admin.php?section=amc','AMC plans','grid',$amcPage,null],
@@ -20,13 +15,6 @@ $adminNavigation=[
         ['/admin.php?section=faq','FAQs','help',$faqPage,null],
     ],
     'Contact'=>[
-=======
-        ['/admin.php?section=brands','Brands','tag',$brandsPage,null],
-        ['/admin.php?section=areas','Service areas','pin',$areasPage,null],
-        ['/admin.php?section=amc','AMC plans','grid',$amcPage,null],
-        ['/admin.php?section=testimonials','Testimonials','star',$testimonialsPage,null],
-        ['/admin.php?section=faq','FAQs','help',$faqPage,null],
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
         ['/admin.php?section=contact-info','Contact info','pin',$contactInfoPage,null],
         ['/admin.php?section=inquiries','Contact enquiries','inbox',$inboxPage,null],
     ],

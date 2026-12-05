@@ -17,11 +17,7 @@
                 <label class="field file-field"><span>Product spreadsheet <b>*</b></span><input type="file" name="catalog_sheet" accept=".csv,.xlsx,.xls" required><small>CSV, XLSX or XLS · up to 4 MB</small></label>
                 <label class="field file-field"><span>Product photos <small>ZIP</small></span><input type="file" name="photo_zip" accept=".zip"><small>Bundle the matching images together · up to 48 MB</small></label>
                 <p class="field-hint">The products go live once every row passes validation.</p>
-<<<<<<< HEAD
                 <div class="panel-actions"><button class="btn primary" type="submit"><?= dash_icon('check') ?> Import and publish</button></div>
-=======
-                <button class="btn primary" type="submit"><?= dash_icon('check') ?> Import and publish</button>
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
             </form>
         <?php else: ?>
             <p class="field-hint">The catalog is full. Delete a product to free up space.</p>

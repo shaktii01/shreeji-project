@@ -3,17 +3,13 @@
   const navToggle = document.querySelector('.admin-nav-toggle');
   if (navToggle) {
     const sidebar = navToggle.closest('.sidebar');
-<<<<<<< HEAD
     const nav = sidebar.querySelector('#admin-navigation');
-=======
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
     sidebar.setAttribute('data-nav-ready', '');
     const setMenu = open => {
       sidebar.toggleAttribute('data-nav-open', open);
       navToggle.setAttribute('aria-expanded', String(open));
     };
     navToggle.addEventListener('click', () => setMenu(!sidebar.hasAttribute('data-nav-open')));
-<<<<<<< HEAD
     nav.addEventListener('click', event => {
       if (event.target.closest('a')) setMenu(false);
     });
@@ -21,18 +17,12 @@
       if (!sidebar.contains(event.target)) setMenu(false);
     });
     document.addEventListener('keydown', event => {
-=======
-    sidebar.addEventListener('keydown', event => {
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
       if (event.key === 'Escape' && sidebar.hasAttribute('data-nav-open')) {
         setMenu(false);
         navToggle.focus();
       }
     });
-<<<<<<< HEAD
     window.matchMedia('(max-width: 850px)').addEventListener('change', () => setMenu(false));
-=======
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
   }
   const passwordToggle = document.querySelector('.password-toggle');
   passwordToggle?.addEventListener('click', () => {

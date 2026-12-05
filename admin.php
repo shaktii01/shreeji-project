@@ -78,24 +78,8 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
             if($attempt && (int)$attempt['attempts']>=ADMIN_LOGIN_MAX_ATTEMPTS && (int)$attempt['last_attempt']>time()-ADMIN_LOGIN_WINDOW_SECONDS) { http_response_code(429); throw new RuntimeException('Too many attempts. Try again in '.(int)ceil(ADMIN_LOGIN_WINDOW_SECONDS/60).' minutes.'); }
             db()->prepare('INSERT INTO admin_login_attempts (address_hash,attempts) VALUES (?,1) ON DUPLICATE KEY UPDATE attempts=IF(last_attempt < DATE_SUB(NOW(), INTERVAL ? SECOND),1,attempts+1), last_attempt=NOW()')->execute([$ip,ADMIN_LOGIN_WINDOW_SECONDS]);
             $email=strtolower(product_form_value($_POST,'email')); $password=(string)($_POST['password']??'');
-<<<<<<< HEAD
             if(!$account || !password_verify($password,$account['password_hash']) || $email==='' || !hash_equals(strtolower($account['email']),$email)) { http_response_code(401); throw new RuntimeException('The email or password is incorrect.'); }
             $hash=$account['password_hash'];
-=======
-            if($action==='setup') {
-                if($account) throw new RuntimeException('An administrator account already exists.');
-                $key=(string)database_config()['setup_key'];
-                if($key==='') throw new RuntimeException('Set a private DB_SETUP_KEY in your website configuration before creating an administrator.');
-                if(!hash_equals($key,product_form_value($_POST,'setup_key'))) throw new RuntimeException('The private setup key is incorrect.');
-                if(!filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>254) throw new RuntimeException('Enter a valid email address.');
-                if(strlen($password)<12 || strlen($password)>72) throw new RuntimeException('Use a password with 12 to 72 characters.');
-                $hash=password_hash($password,PASSWORD_DEFAULT);
-                db()->prepare('INSERT INTO site_admins (id,email,password_hash) VALUES (1,?,?)')->execute([$email,$hash]);
-            } else {
-                if(!$account || !password_verify($password,$account['password_hash']) || $email==='' || !hash_equals(strtolower($account['email']),$email)) { http_response_code(401); throw new RuntimeException('The email or password is incorrect.'); }
-                $hash=$account['password_hash'];
-            }
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
             db()->prepare('DELETE FROM admin_login_attempts WHERE address_hash=?')->execute([$ip]);
             admin_session_login(['email'=>$email,'password_hash'=>$hash]);
             catalog_redirect('Welcome back. Your catalog is ready.');
@@ -134,7 +118,6 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
         } elseif($action==='import_products') {
             $count=product_import($_FILES,product_form_value($_POST,'version'),$products,$created);
             catalog_redirect($count===1?'1 product imported and published.':$count.' products imported and published.');
-<<<<<<< HEAD
         } elseif(in_array($action,['add_category','rename_category','delete_category'],true)) {
             $name=trim(product_form_value($_POST,'category_name'));
             $newName=trim(product_form_value($_POST,'new_category_name'));
@@ -164,8 +147,6 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
                 return $latest;
             });
             catalog_redirect(match($action){'add_category'=>'Category created.','rename_category'=>'Category updated.','delete_category'=>'Category deleted.'});
-=======
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
         } elseif(in_array($action,['save_product','delete_product'],true)) {
             $rawIndex=product_form_value($_POST,'product_index');
             if($rawIndex!=='' && !ctype_digit($rawIndex)) throw new RuntimeException('This product could not be found.');
@@ -192,11 +173,7 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
                 if($index===null) product_require_capacity($catalog,1);
                 product_require_unique_slug($catalog,$product['slug'],$index);
                 $old=$index===null?[]:$catalog[$index];
-<<<<<<< HEAD
                 $allowed=empty($old['image'])?[]:array_slice(product_images($old),1);
-=======
-                $allowed=$old['images']??[];
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
                 foreach($keep as $image) {
                     if(!is_string($image) || $image===($old['image']??'') || !in_array($image,$allowed,true)) throw new RuntimeException('The gallery selection is no longer valid.');
                 }
@@ -257,25 +234,17 @@ function product_input(string $key,string $label,array $product,string $placehol
     echo '</label>';
 }
 $productsPage=!($importPage || $servicesPage || $heroPage || $brandsPage || $areasPage || $amcPage || $testimonialsPage || $faqPage || $inboxPage || $contactInfoPage);
-<<<<<<< HEAD
 $editIndex=$productsPage && is_string($_GET['edit']??null) && ctype_digit($_GET['edit'])?(int)$_GET['edit']:null;
-=======
-$editIndex=$productsPage && isset($_GET['edit']) && ctype_digit((string)$_GET['edit'])?(int)$_GET['edit']:null;
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
 $editing=$loggedIn && $productsPage && !$staleCatalog && (isset($_GET['new']) || $editIndex!==null || $formProduct!==null);
 if($editIndex!==null && !isset($products[$editIndex])) { $editing=false; $error='This product no longer exists.'; }
 if($formProduct!==null) { $raw=product_form_value($_POST,'product_index'); $editIndex=$raw!=='' && ctype_digit($raw)?(int)$raw:null; }
 $editProduct=$formProduct??($editIndex!==null?($products[$editIndex]??[]):[]);
 $original=$editIndex!==null?($products[$editIndex]??[]):[];
-<<<<<<< HEAD
 if($editing) $dashboardTitle=$editIndex===null?'Add product':'Edit product';
 $categories=array_values(array_unique(array_filter(array_column($products,'type'))));
 $managedCategories=array_values(array_unique(array_filter(array_map('strval',$content['product_categories']??[]))));
 $categories=array_values(array_unique(array_merge($categories,$managedCategories))); sort($categories,SORT_NATURAL|SORT_FLAG_CASE);
 $categoryVersion=hash('sha256',json_encode($categories,JSON_THROW_ON_ERROR));
-=======
-$categories=array_values(array_unique(array_filter(array_column($products,'type')))); sort($categories);
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
 $photoCount=array_sum(array_map(static fn(array $product): int=>count(product_images($product)),$products));
 $remainingSlots=max(0,PRODUCT_LIMIT-count($products));
 $version=catalog_version($products);
@@ -303,19 +272,12 @@ $heroState=hero_content($content);
         <?php require __DIR__.'/app/includes/admin-sidebar.php'; ?>
         <div class="workspace">
             <header class="topbar">
-<<<<<<< HEAD
                 <div class="topbar-inner">
                     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/admin.php">Website studio</a><span aria-hidden="true">/</span><strong aria-current="page"><?= e($dashboardTitle) ?></strong></nav>
                     <a class="topbar-link" href="/" target="_blank" rel="noopener">View website <?= dash_icon('arrow') ?></a>
                 </div>
             </header>
             <main class="main-content" id="admin-main" tabindex="-1">
-=======
-                <div class="breadcrumb">Website studio <span aria-hidden="true">/</span> <strong><?= e($dashboardTitle) ?></strong></div>
-                <a class="topbar-link" href="/" target="_blank" rel="noopener">View website <?= dash_icon('arrow') ?></a>
-            </header>
-            <main class="main-content" id="admin-main">
->>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
                 <?php if($error): ?>
                     <div class="alert error" role="alert">
                         <div><?= e($error) ?><?= $formProduct!==null?' If you selected new images, please select them again.':'' ?></div>
