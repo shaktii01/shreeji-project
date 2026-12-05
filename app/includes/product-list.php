@@ -14,6 +14,7 @@
     <article class="stat-card"><div><span>Categories</span><strong><?= count($categories) ?></strong></div><span class="stat-icon"><?= dash_icon('tag') ?></span></article>
     <article class="stat-card"><div><span>Product photos</span><strong><?= $photoCount ?></strong><small>1–<?= PRODUCT_IMAGE_LIMIT ?> per product</small></div><span class="stat-icon"><?= dash_icon('image') ?></span></article>
 </section>
+<<<<<<< HEAD
 <section class="panel category-manager" aria-labelledby="category-manager-title">
     <div class="category-manager-head"><div><h2 id="category-manager-title">Product categories</h2><p>Create categories for the product editor. Categories in use must be reassigned before they can be removed.</p></div>
         <form method="post" class="category-create-form"><?php csrf_input() ?><input type="hidden" name="action" value="add_category"><input type="hidden" name="category_version" value="<?= e($categoryVersion) ?>"><label class="sr-only" for="new-category-name">New category name</label><input id="new-category-name" name="category_name" maxlength="60" placeholder="New category name" required><button class="btn primary" type="submit"><?= dash_icon('plus') ?> Add category</button></form>
@@ -28,6 +29,8 @@
         <?php endforeach ?>
     </div>
 </section>
+=======
+>>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
 <section class="panel catalog-panel">
     <div class="catalog-heading"><h2>Product catalog</h2></div>
     <?php if($products): ?>

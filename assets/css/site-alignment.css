@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 .site-header .header-inner,
 .container {
   width: min(var(--site-content-width, 1160px), calc(100% - 48px));
@@ -284,4 +285,57 @@ body:has(input:focus, textarea:focus, select:focus) .floating-actions {
   .brand-gallery img { height: 54px; }
   .page-hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .page-hero-actions .button { text-align: center; white-space: normal; }
+=======
+.page-hero-actions { flex-wrap: wrap; }
+.product-card h3, .product-card .product-type, .product-card .product-cap-pill {
+  overflow-wrap: anywhere;
+}
+.product-card .product-top-row { align-items: flex-start; }
+.product-card .product-type { min-width: 0; }
+
+@media (max-width: 768px) {
+  .catalog-section .catalog-toolbar { gap: 12px; }
+  .catalog-section .catalog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 4px 6px;
+  }
+  .catalog-section .catalog-filters button {
+    min-height: 40px;
+    padding-block: 8px;
+  }
+  .catalog-section .catalog-search {
+    width: 100%;
+    min-height: 44px;
+  }
+  .floating-actions {
+    display: flex;
+    align-items: center;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .floating-actions .float-call-pill,
+  .floating-actions .float-whatsapp {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .floating-actions .float-call-pill {
+    background: linear-gradient(135deg, #e4bc66, #c89c32);
+    border: 1px solid #936a20;
+    box-shadow: 0 4px 15px #001b2d45;
+  }
+  .float-call-icon { background: transparent; }
+  .float-call-icon svg { width: 19px; height: 19px; }
+  .float-call-copy, .float-call-arrow { display: none; }
+  body:has(input:focus, textarea:focus, select:focus) .floating-actions {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .footer-bottom { padding-bottom: 64px; }
+>>>>>>> 9861323a9f524b1dc3f4d0dfb48e77c468f340aa
 }
